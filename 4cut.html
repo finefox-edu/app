@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>우리 반 계절 네컷 - 3학년 우리 반 배움 놀이터</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+    }
+
+    body {
+      background: linear-gradient(135deg, #FFFBF0 0%, #EBF7FF 55%, #ECFDF5 100%);
+      color: #222538;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 카메라 플래시 효과 */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: opacity 0.12s ease-out;
+    }
+    #flash-overlay.flash {
+      opacity: 0.92;
+    }
+
+    /* 꽃가루 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* 인터랙티브 꾸미기 캔버스 터치 스크롤 방지 */
+    #decorate-canvas {
+      touch-action: none;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 카운트다운 숫자 팝업 애니메이션 */
+    @keyframes countPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      50% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.95; }
+    }
+    .count-pop {
+      animation: countPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* A4 게시판용 인쇄 전용 영역 */
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      header, main, footer, .modal-wrap, #toast-msg, #confetti-canvas, #flash-overlay {
+        display: none !important;
+      }
+      #print-sheet {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        gap: 12px;
+      }
+      .print-strip-pair {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 16mm;
+        width: 100%;
+      }
+      .print-strip-pair img {
+        max-height: 245mm;
+        width: auto;
+        border: 1px dashed #94A3B8;
+        border-radius: 6px;
+      }
+      .print-single img {
+        max-width: 175mm;
+        max-height: 245mm;
+        width: auto;
+        border: 1px dashed #94A3B8;
+        border-radius: 6px;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased pb-12">
+
+  <!-- 플래시 & 꽃가루 효과 -->
+  <div id="flash-overlay"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 토스트 알림 -->
+  <div id="toast-msg" role="status" aria-live="polite"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-[10000] bg-slate-900 text-white px-5 py-3 rounded-full text-sm sm:text-base font-extrabold shadow-xl transition-all duration-300 text-center max-w-[92vw]">
+  </div>
+
+  <!-- =========================================================
+       상단 헤더 (우리 반 배움 놀이터 통일 디자인)
+       ========================================================= -->
+  <header class="w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2">
+    <div class="bg-white/95 backdrop-blur-md border-2 border-amber-200 rounded-2xl sm:rounded-3xl shadow-sm px-3.5 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" id="btn-brand-home">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center text-xl sm:text-3xl shadow-sm float-slow shrink-0">
+          📸
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-black text-slate-800 tracking-tight">우리 반 계절 네컷</h1>
+            <span id="header-class-badge" class="text-[11px] sm:text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 px-2 sm:px-2.5 py-0.5 rounded-full">
+              3학년 우리 반
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">찰칵! 사계절 프레임에 오늘의 추억을 담아요</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-sound" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-300 text-xs sm:text-sm font-extrabold text-slate-700 transition active:scale-95">
+          🔊 소리 켜짐
+        </button>
+        <button id="btn-fullscreen" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 text-xs sm:text-sm font-extrabold text-slate-700 transition active:scale-95">
+          🖥️ 전체화면
+        </button>
+        <button id="btn-help" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-300 text-xs sm:text-sm font-extrabold text-slate-700 transition active:scale-95">
+          ❓ 도움말
+        </button>
+        <button id="btn-teacher-cfg" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-700 transition active:scale-95">
+          ⚙️ 설정
+        </button>
+      </div>
+    </div>
+
+    <!-- 3단계 진행 탭 -->
+    <div class="mt-2.5 sm:mt-3 bg-white/90 border-2 border-sky-200 rounded-2xl p-1 sm:p-1.5 grid grid-cols-3 gap-1 sm:gap-1.5 shadow-sm">
+      <button type="button" data-step-nav="1" class="step-nav-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-black transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>1️⃣</span><span>찍기·고르기</span>
+      </button>
+      <button type="button" data-step-nav="2" class="step-nav-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-black transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>2️⃣</span><span>프레임·꾸미기</span>
+      </button>
+      <button type="button" data-step-nav="3" class="step-nav-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-black transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>3️⃣</span><span>저장·인쇄</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       메인 콘텐츠 영역
+       ========================================================= -->
+  <main class="w-full max-w-6xl mx-auto px-3 sm:px-4 mt-2">
+
+    <!-- ==================== STEP 1: 촬영 & 사진 고르기 ==================== -->
+    <section id="step-1" class="space-y-4 sm:space-y-5">
+      <!-- 모드 전환 + 지혜 부엉이 한마디 -->
+      <div class="bg-white rounded-2xl sm:rounded-3xl border-2 border-amber-200 p-3.5 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="owl-guide-avatar" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center shrink-0"></div>
+          <div>
+            <span class="inline-block text-[11px] sm:text-xs font-black bg-sky-100 text-sky-700 px-2 sm:px-2.5 py-0.5 rounded-full mb-0.5 sm:mb-1">🦉 지혜 부엉이 가이드</span>
+            <p id="step1-guide-msg" class="text-xs sm:text-base font-extrabold text-slate-700 leading-snug">
+              카메라로 찰칵 찍거나, 앨범에서 멋진 사진 4장을 골라 보자!
+            </p>
+          </div>
+        </div>
+        <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+          <button id="tab-camera" type="button" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-amber-400 text-white shadow-sm transition">
+            📷 카메라 촬영
+          </button>
+          <button id="tab-upload" type="button" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-800 transition">
+            🖼️ 앨범 불러오기
+          </button>
+        </div>
+      </div>
+
+      <!-- 1-A. 카메라 촬영 부스 -->
+      <div id="camera-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <!-- 왼쪽: 카메라 뷰파인더 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl border-2 border-amber-200 p-3.5 sm:p-5 shadow-sm flex flex-col gap-3">
+          <!-- 상단 랜덤 포즈 미션 배너 -->
+          <div id="pose-mission-bar" class="bg-gradient-to-r from-amber-100 via-rose-50 to-sky-100 border-2 border-amber-200 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-base font-black text-slate-800 min-w-0">
+              <span class="bg-white px-2 py-0.5 rounded-full text-[11px] sm:text-xs text-orange-600 border border-orange-200 shrink-0">포즈 미션</span>
+              <span id="pose-mission-text" class="truncate">1컷: 씩씩하게 양손 브이! ✌️</span>
+            </div>
+            <button id="btn-reroll-pose" type="button" class="px-2.5 sm:px-3 py-1 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-[11px] sm:text-xs font-extrabold text-amber-800 shrink-0">
+              🎲 바꾸기
+            </button>
+          </div>
+
+          <!-- 비디오 + AR 오버레이 영역 -->
+          <div class="relative w-full aspect-[4/3] min-h-[250px] sm:min-h-0 bg-slate-900 rounded-2xl overflow-hidden border-4 border-slate-800 shadow-inner flex items-center justify-center">
+            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <!-- AR 소품 라이브 오버레이 캔버스 -->
+            <canvas id="ar-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- 카메라 꺼짐/권한 대기 안내 -->
+            <div id="camera-placeholder" class="absolute inset-0 bg-slate-900/90 text-white flex flex-col items-center justify-center p-4 sm:p-6 text-center gap-2 sm:gap-3">
+              <div class="text-3xl sm:text-5xl">📷</div>
+              <p id="camera-status-text" class="text-sm sm:text-lg font-black leading-snug">카메라를 켜고 포토부스를 시작해 보아요!</p>
+              <p id="camera-status-sub" class="text-xs sm:text-sm font-semibold text-slate-300 max-w-sm leading-relaxed">
+                권한 창이 뜨면 [허용]을 눌러 주세요.<br class="hidden sm:inline"> 카메라가 없어도 샘플로 체험할 수 있어요!
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 mt-1">
+                <button id="btn-start-cam" type="button" class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-black text-xs sm:text-base shadow-md transition active:scale-95">
+                  🎥 카메라 켜기
+                </button>
+                <button id="btn-sample-photos" type="button" class="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm shadow-md transition active:scale-95">
+                  🦉 샘플 4장 넣기
+                </button>
+              </div>
+            </div>
+
+            <!-- 카운트다운 숫자 표시 -->
+            <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/25 flex flex-col items-center justify-center pointer-events-none">
+              <div id="countdown-num" class="text-7xl sm:text-9xl font-black text-white drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)]">3</div>
+              <div id="countdown-sub" class="mt-2 px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-amber-400 text-white font-black text-sm sm:text-lg shadow-lg">
+                1번째 사진 준비!
+              </div>
+            </div>
+
+            <!-- 실시간 촬영 진행 배지 -->
+            <div id="shot-progress-pill" class="hidden absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-rose-500 text-white text-xs sm:text-sm font-black shadow-md">
+              ● 촬영 중 1 / 4
+            </div>
+          </div>
+
+          <!-- 카메라 하단 셔터 & 전환 버튼 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap gap-1.5 sm:gap-2">
+              <button id="btn-flip-cam" type="button" class="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-extrabold text-slate-700 transition">
+                🔄 전/후면
+              </button>
+              <button id="btn-mirror-cam" type="button" class="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-extrabold transition">
+                🪞 거울 ON
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 sm:gap-2">
+              <button id="btn-snap-one" type="button" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black shadow-sm transition active:scale-95">
+                📸 1장 찍기
+              </button>
+              <button id="btn-auto-shoot" type="button" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 text-white text-xs sm:text-base font-black shadow-md transition active:scale-95">
+                🎬 연속 촬영 시작!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 촬영 설정 (타이머, 4장/6장 모드, AR 소품 34종) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-sky-200 p-4 sm:p-5 shadow-sm flex flex-col gap-4">
+          <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">🎛️ 포토부스 촬영 설정</h2>
+
+          <!-- 타이머 선택 -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">⏱️ 자동 카운트다운 시간</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-timer="3" class="timer-opt py-2.5 rounded-xl border-2 text-xs sm:text-sm font-black transition">3초 (빠름)</button>
+              <button type="button" data-timer="5" class="timer-opt py-2.5 rounded-xl border-2 text-xs sm:text-sm font-black transition">5초 (추천)</button>
+              <button type="button" data-timer="7" class="timer-opt py-2.5 rounded-xl border-2 text-xs sm:text-sm font-black transition">7초 (여유)</button>
+            </div>
+          </div>
+
+          <!-- 촬영 장수 선택 -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">🎞️ 촬영 방식</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-shot-mode="4" class="shot-mode-opt py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-black transition">
+                ⚡ 4장 딱 찍기
+              </button>
+              <button type="button" data-shot-mode="6" class="shot-mode-opt py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-black transition">
+                🌟 6장 찍고 4장 고르기
+              </button>
+            </div>
+          </div>
+
+          <!-- 포즈 미션 토글 -->
+          <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-900">🎲 랜덤 포즈 미션 표시</span>
+            <label class="inline-flex items-center cursor-pointer">
+              <input id="chk-pose-mission" type="checkbox" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+            </label>
+          </div>
+
+          <!-- 실시간 AR 소품 오버레이 (34종) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-black text-slate-500">🎭 촬영 중 AR 소품 (34종)</div>
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" data-ar-cat="all" class="ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white">전체</button>
+                <button type="button" data-ar-cat="hairband" class="ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">헤어밴드</button>
+                <button type="button" data-ar-cat="band" class="ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">머리띠</button>
+                <button type="button" data-ar-cat="hat" class="ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">얼굴탈·모자</button>
+                <button type="button" data-ar-cat="glasses" class="ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">안경</button>
+              </div>
+            </div>
+            <div id="ar-prop-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-48 overflow-y-auto pr-1">
+              <!-- JS 렌더링 -->
+            </div>
+            <!-- 소품 위치·크기 미세 조절 바 -->
+            <div id="ar-adjust-bar" class="hidden flex items-center justify-between gap-1 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-amber-900">
+              <span>맞춤 조절:</span>
+              <div class="flex items-center gap-1">
+                <button id="btn-ar-up" type="button" class="px-2 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">⬆</button>
+                <button id="btn-ar-down" type="button" class="px-2 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">⬇</button>
+                <button id="btn-ar-small" type="button" class="px-2 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">➖</button>
+                <button id="btn-ar-big" type="button" class="px-2 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">➕</button>
+                <button id="btn-ar-reset" type="button" class="px-2 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">초기화</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400">카메라가 없어도 체험 가능!</span>
+            <button id="btn-sample-side" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-700 transition">
+              🦉 샘플 4장 넣기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-B. 앨범에서 사진 불러오기 패널 -->
+      <div id="upload-panel" class="hidden bg-white rounded-3xl border-2 border-sky-200 p-6 sm:p-8 shadow-sm text-center space-y-4">
+        <div class="text-5xl">🖼️</div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-800">태블릿 앨범에서 사진 4~6장을 골라 주세요!</h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-500">
+          현장체험학습이나 우리 반 활동 사진으로 멋진 계절 네컷을 만들 수 있어요.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-1">
+          <label class="px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm sm:text-base shadow-md cursor-pointer transition active:scale-95 inline-flex items-center gap-2">
+            📁 앨범에서 사진 고르기
+            <input id="file-upload-input" type="file" accept="image/*" multiple class="hidden">
+          </label>
+          <button id="btn-sample-upload" type="button" class="px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm sm:text-base shadow-md transition active:scale-95">
+            🦉 부엉이 샘플 4장 넣기
+          </button>
+        </div>
+      </div>
+
+      <!-- 1-C. 촬영·업로드 사진 보관함 -->
+      <div class="bg-white rounded-3xl border-2 border-emerald-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-1.5">
+              🎞️ 사진 보관함 · 베스트 4장 고르기
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
+                <span id="selected-count-text">0</span> / 4 선택
+              </span>
+            </h2>
+            <p class="text-xs font-bold text-slate-500 mt-0.5">사진을 눌러 선택/해제하고, ◀ ▶ 버튼으로 순서를 바꿀 수 있어요!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-photos" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-xs sm:text-sm font-extrabold text-slate-600 hover:text-rose-600 transition">
+              🗑️ 전체 비우기
+            </button>
+            <button id="btn-go-step2" type="button" disabled class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:from-slate-300 disabled:to-slate-300 text-white text-xs sm:text-base font-black shadow-md transition active:scale-95">
+              ✨ 프레임 꾸미러 가기 ➡
+            </button>
+          </div>
+        </div>
+        <div id="photo-tray" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: 프레임 · 필터 · 스티커 · 손글씨 꾸미기 ==================== -->
+    <section id="step-2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+      <!-- 왼쪽: 실시간 네컷 미리보기 & 터치 꾸미기 캔버스 -->
+      <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-amber-200 p-4 sm:p-5 shadow-sm flex flex-col items-center gap-3">
+        <div class="w-full flex items-center justify-between gap-2">
+          <span id="layout-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">1×4 네컷</span>
+          <span id="canvas-mode-hint" class="text-xs font-extrabold text-slate-500 truncate">👆 스티커를 드래그해서 위치를 옮겨 보세요!</span>
+        </div>
+
+        <div class="w-full bg-slate-100 rounded-2xl p-3 border-2 border-slate-200 flex items-center justify-center">
+          <canvas id="decorate-canvas" class="rounded-xl shadow-lg"></canvas>
+        </div>
+
+        <!-- 선택된 스티커 빠른 조절 바 -->
+        <div id="sticker-quick-bar" class="hidden w-full flex flex-wrap items-center justify-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-2">
+          <span class="text-xs font-black text-amber-900">선택한 스티커:</span>
+          <button id="btn-stk-smaller" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-slate-700">➖ 작게</button>
+          <button id="btn-stk-bigger" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-slate-700">➕ 크게</button>
+          <button id="btn-stk-rotate" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-slate-700">🔄 회전</button>
+          <button id="btn-stk-del" type="button" class="px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-extrabold">🗑️ 삭제</button>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 5개 꾸미기 도구 탭 -->
+      <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-sky-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-2xl">
+          <button type="button" data-deco-tab="frame" class="deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap">🖼️ 프레임</button>
+          <button type="button" data-deco-tab="filter" class="deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap">✨ 필터</button>
+          <button type="button" data-deco-tab="sticker" class="deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap">🎀 스티커</button>
+          <button type="button" data-deco-tab="draw" class="deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap">🖍️ 손글씨</button>
+          <button type="button" data-deco-tab="text" class="deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap">✍️ 문구</button>
+        </div>
+
+        <!-- 2-A. 프레임 & 레이아웃 탭 -->
+        <div id="deco-pane-frame" class="deco-pane space-y-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">📐 네컷 모양 선택</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-layout="1x4" class="layout-opt py-2.5 rounded-xl border-2 text-sm font-black">📏 1×4 길쭉 네컷</button>
+              <button type="button" data-layout="2x2" class="layout-opt py-2.5 rounded-xl border-2 text-sm font-black">🖼️ 2×2 엽서 네컷</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-black text-slate-500">🎨 프레임 선택 (16종)</div>
+              <div id="frame-cat-tabs" class="flex items-center gap-1">
+                <button type="button" data-frame-cat="all" class="frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white">전체</button>
+                <button type="button" data-frame-cat="season" class="frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">사계절</button>
+                <button type="button" data-frame-cat="character" class="frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">캐릭터</button>
+                <button type="button" data-frame-cat="theme" class="frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">테마·트렌드</button>
+              </div>
+            </div>
+            <div id="frame-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">🔲 사진 칸 모서리</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-radius="18" class="radius-opt py-2 rounded-xl border-2 text-xs sm:text-sm font-black">둥글게 (귀여움)</button>
+              <button type="button" data-radius="0" class="radius-opt py-2 rounded-xl border-2 text-xs sm:text-sm font-black">반듯 네모 (깔끔)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-B. 감성 필터 탭 -->
+        <div id="deco-pane-filter" class="deco-pane hidden space-y-3">
+          <div class="text-xs font-black text-slate-500">✨ 사진 분위기를 골라 보세요 (6종)</div>
+          <div id="filter-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 2-C. 터치 스티커 탭 -->
+        <div id="deco-pane-sticker" class="deco-pane hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-500">🎀 눌러서 스티커 붙이기 (사진 위에서 드래그!)</span>
+            <button id="btn-clear-stickers" type="button" class="text-xs font-extrabold text-rose-600 hover:underline">🧹 스티커 모두 지우기</button>
+          </div>
+          <div id="sticker-palette" class="grid grid-cols-6 gap-2">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 2-D. 손글씨 자유 그리기 탭 -->
+        <div id="deco-pane-draw" class="deco-pane hidden space-y-4">
+          <div class="flex items-center justify-between bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-4 py-3">
+            <div>
+              <div class="text-sm font-black text-emerald-900">🖍️ 손글씨 그리기 모드</div>
+              <div class="text-xs font-bold text-emerald-700">켜면 사진 위에 손가락으로 바로 그릴 수 있어요!</div>
+            </div>
+            <button id="btn-toggle-draw" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs sm:text-sm font-black shadow-sm">
+              ON (그리는 중)
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">🎨 펜 색상</div>
+            <div id="pen-color-grid" class="flex flex-wrap gap-2.5">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-500">✏️ 펜 굵기</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-pen-size="5" class="pen-size-opt py-2 rounded-xl border-2 text-xs font-black">얇게</button>
+              <button type="button" data-pen-size="11" class="pen-size-opt py-2 rounded-xl border-2 text-xs font-black">보통</button>
+              <button type="button" data-pen-size="20" class="pen-size-opt py-2 rounded-xl border-2 text-xs font-black">형광펜 굵게</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-undo-draw" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-extrabold text-slate-700">
+              ↩️ 방금 그린 선 취소
+            </button>
+            <button id="btn-clear-draw" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-extrabold text-rose-600">
+              🧹 그림 모두 지우기
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-E. 날짜 & 추억 문구 탭 -->
+        <div id="deco-pane-text" class="deco-pane hidden space-y-4">
+          <div>
+            <label for="inp-frame-class" class="block text-xs font-black text-slate-500 mb-1">🏫 학급 이름 표시</label>
+            <input id="inp-frame-class" type="text" maxlength="16" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm font-bold">
+          </div>
+
+          <div>
+            <label for="inp-frame-memo" class="block text-xs font-black text-slate-500 mb-1">✍️ 오늘의 한 줄 추억 문구</label>
+            <input id="inp-frame-memo" type="text" maxlength="22" placeholder="예: 3학년 우리 반 최고! 💛" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm font-bold">
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-quick-memo="우리 반 최고! 💛" class="quick-memo-btn px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">우리 반 최고! 💛</button>
+              <button type="button" data-quick-memo="오늘도 행복한 하루 ✨" class="quick-memo-btn px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800">오늘도 행복한 하루 ✨</button>
+              <button type="button" data-quick-memo="우정 영원히! ✌️" class="quick-memo-btn px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">우정 영원히! ✌️</button>
+              <button type="button" data-quick-memo="현장체험학습 추억 📸" class="quick-memo-btn px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">현장체험학습 추억 📸</button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 cursor-pointer">
+            <span class="text-sm font-extrabold text-slate-700">📅 오늘 날짜 도장 찍기</span>
+            <input id="chk-show-date" type="checkbox" checked class="w-5 h-5 accent-amber-500">
+          </label>
+        </div>
+
+        <!-- 하단 네비게이션 -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button id="btn-back-step1" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-sm font-black text-slate-700 transition">
+            ⬅ 사진 다시 고르기
+          </button>
+          <button id="btn-go-step3" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 text-white text-sm sm:text-base font-black shadow-md transition active:scale-95">
+            🎉 완성! 저장하러 가기 ➡
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 완성 · 저장 · 인쇄 · 공유 ==================== -->
+    <section id="step-3" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border-4 border-amber-300 p-5 sm:p-8 shadow-lg flex flex-col lg:flex-row items-center justify-center gap-8">
+        <!-- 완성된 이미지 미리보기 -->
+        <div class="w-full max-w-sm bg-slate-100 rounded-2xl p-4 border-2 border-slate-200 flex items-center justify-center">
+          <img id="final-result-img" alt="완성된 우리 반 계절 네컷" class="max-h-[540px] w-auto rounded-xl shadow-xl">
+        </div>
+
+        <!-- 저장 및 활용 버튼 -->
+        <div class="flex-1 max-w-md w-full space-y-4 text-center lg:text-left">
+          <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-black">
+            🏆 우리 반 계절 네컷 완성!
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">
+            우와, 정말 멋진 네컷 사진이 탄생했어요! 🎉
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-slate-500 leading-relaxed">
+            사진으로 저장해서 소중히 간직하거나, A4 종이로 인쇄해서 우리 반 게시판에 꾸며 보아요!
+          </p>
+
+          <div class="space-y-2.5 pt-2">
+            <button id="btn-download-png" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:brightness-105 text-white font-black text-lg shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+              📸 고화질 사진으로 저장하기 (PNG)
+            </button>
+
+            <button id="btn-print-a4" type="button" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-black text-base shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+              🖨️ A4 게시판용 인쇄하기 <span id="print-hint-tag" class="text-xs bg-white/25 px-2 py-0.5 rounded-full">2줄 모아 인쇄</span>
+            </button>
+
+            <button id="btn-open-padlet" type="button" class="hidden w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+              🖼️ 우리 반 전시관(패들렛)에 올리기 ↗
+            </button>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button id="btn-back-step2" type="button" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-sm font-extrabold text-slate-700 transition">
+              ✏️ 조금 더 꾸미기
+            </button>
+            <button id="btn-restart-all" type="button" class="flex-1 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-sm font-extrabold text-rose-600 transition">
+              🔄 새로 찍기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- A4 인쇄 전용 영역 -->
+  <div id="print-sheet"></div>
+
+  <!-- 공용 모달 (도움말 / 선생님 설정) -->
+  <div id="modal-wrap" class="modal-wrap fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl border-2 border-amber-200 max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+        <h2 id="modal-title" class="text-lg font-black text-slate-800">안내</h2>
+        <button id="modal-close" type="button" class="px-3 py-1 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-600">✖ 닫기</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       자바스크립트 전체 로직
+       ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+       1. 기본 설정 (선생님 간편 수정 가능)
+       ========================================================= */
+    const DEFAULT_SETTINGS = {
+      className: '3학년 우리 반',
+      padletUrl: ''
+    };
+    const CFG_STORAGE_KEY = 'season_4cut_cfg_v1';
+
+    let teacherCfg = loadTeacherCfg();
+    function loadTeacherCfg() {
+      try {
+        const s = localStorage.getItem(CFG_STORAGE_KEY);
+        if (s) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(s));
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_SETTINGS);
+    }
+    function saveTeacherCfg() {
+      try { localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(teacherCfg)); } catch (e) {}
+    }
+
+    /* =========================================================
+       2. 지혜 부엉이 SVG & Web Audio API 효과음
+       ========================================================= */
+    const OWL_SVG = `
+      <svg viewBox="0 0 120 120" width="84%" height="84%" aria-label="지혜 부엉이">
+        <ellipse cx="60" cy="70" rx="38" ry="40" fill="#8D5B4C"/>
+        <ellipse cx="60" cy="80" rx="25" ry="26" fill="#FDE6C4"/>
+        <path d="M48 74 Q52 79 56 74 M64 74 Q68 79 72 74 M56 86 Q60 91 64 86" stroke="#D4A373" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <polygon points="28,36 42,24 46,44" fill="#6F4336"/>
+        <polygon points="92,36 78,24 74,44" fill="#6F4336"/>
+        <circle cx="45" cy="52" r="15" fill="#FFFFFF" stroke="#6F4336" stroke-width="3"/>
+        <circle cx="75" cy="52" r="15" fill="#FFFFFF" stroke="#6F4336" stroke-width="3"/>
+        <circle cx="46" cy="52" r="7" fill="#222538"/>
+        <circle cx="74" cy="52" r="7" fill="#222538"/>
+        <circle cx="48" cy="49" r="2.5" fill="#FFFFFF"/>
+        <circle cx="76" cy="49" r="2.5" fill="#FFFFFF"/>
+        <polygon points="54,60 66,60 60,70" fill="#FF9F1C"/>
+        <polygon points="60,12 90,22 60,32 30,22" fill="#222538"/>
+      </svg>
+    `;
+
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, t);
+        osc.frequency.exponentialRampToValueAtTime(780, t + 0.07);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.08);
+      },
+      playBeep() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(720, t);
+        g.gain.setValueAtTime(0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.14);
+      },
+      playShutter() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [950, 1420].forEach((freq, i) => {
+          const t = now + i * 0.055;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = i === 0 ? 'square' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(i === 0 ? 0.09 : 0.15, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.12);
+        });
+      },
+      playFanfare() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.09;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (i === 3 ? 0.45 : 0.18));
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + (i === 3 ? 0.45 : 0.18));
+        });
+      }
+    };
+
+    /* =========================================================
+       3. 데이터 정의 (24종 포즈 미션, 34종 AR 소품, 16종 프레임, 6종 필터)
+       ========================================================= */
+    const POSE_MISSIONS = [
+      '씩씩하게 양손 브이! ✌️',
+      '사랑스러운 볼하트! 🫶',
+      '우와! 깜짝 놀란 표정 😮',
+      '예쁜 꽃받침 포즈! 🌸',
+      '최고예요! 엄지 척 👍',
+      '귀엽게 한쪽 윙크 😉',
+      '머리 위로 큰 하트! 🙆',
+      '장난꾸러기 메롱 표정 😜',
+      '지혜 부엉이처럼 반짝 눈빛 🦉',
+      '친구와 어깨동무 하이파이브! 🙌',
+      '햇살처럼 환하게 정면 미소! 😊',
+      '얼굴 옆에 상큼한 한 손 브이! ✌️',
+      '콩닥콩닥 작은 손가락 하트! 🫰',
+      '반갑게 두 손 흔들어 안녕! 👋',
+      '호기심 가득하게 턱 괴고 생각 중! 🤔',
+      '행복하게 두 눈 꼭 감고 미소! 😌',
+      '멋쟁이 모델처럼 살짝 옆 바라보기! 😎',
+      '강아지처럼 귀엽게 고개 갸웃! 🐶',
+      '수줍게 두 손으로 얼굴 반 가리기! 🙈',
+      '우리 반 숫자를 손가락으로 짠! 3️⃣',
+      '필통이나 연필 소품 들고 찰칵! ✏️',
+      '재치 있게 양쪽 어깨 으쓱! 🤷',
+      '친구와 다정하게 마주 보며 웃기! 😄',
+      '세상에서 제일 멋진 나만의 자유 포즈! 🌟'
+    ];
+
+    const AR_PROPS = [
+      { id: 'none', name: '없음', emoji: '🚫', cat: 'all' },
+      // 1) 헤어밴드 스타일 (4종)
+      { id: 'hb_chiikawa', name: '치이카와 밴드', emoji: '🤍', cat: 'hairband' },
+      { id: 'hb_hachiware', name: '하치와레 밴드', emoji: '🩵', cat: 'hairband' },
+      { id: 'hb_usagi', name: '우사기 밴드', emoji: '💛', cat: 'hairband' },
+      { id: 'hb_momonga', name: '모몽가 밴드', emoji: '🐿️', cat: 'hairband' },
+      // 2) 머리띠 · 핀 스타일 (12종)
+      { id: 'pink_flop_bunny', name: '핑크 접힌 토끼', emoji: '🐇', cat: 'band' },
+      { id: 'shiba_band', name: '시바 접힌 귀', emoji: '🐕', cat: 'band' },
+      { id: 'bunny', name: '토끼 머리띠', emoji: '🐰', cat: 'band' },
+      { id: 'cat', name: '고양이 귀', emoji: '🐱', cat: 'band' },
+      { id: 'bear', name: '곰 귀', emoji: '🐻', cat: 'band' },
+      { id: 'puppy', name: '강아지 귀', emoji: '🐶', cat: 'band' },
+      { id: 'dino', name: '공룡 머리띠', emoji: '🦖', cat: 'band' },
+      { id: 'devil', name: '악마 뿔', emoji: '😈', cat: 'band' },
+      { id: 'ribbon', name: '리본 머리핀', emoji: '🎀', cat: 'band' },
+      { id: 'flower_crown', name: '꽃 화관', emoji: '🌸', cat: 'band' },
+      { id: 'crown', name: '보석 왕관', emoji: '👑', cat: 'band' },
+      { id: 'hairpin', name: '진주 꽃핀', emoji: '🌼', cat: 'band' },
+      // 3) 얼굴 넣는 탈 · 모자 · 코스튬 (10종)
+      { id: 'shark_hood', name: '상어 얼굴탈', emoji: '🦈', cat: 'hat' },
+      { id: 'bungeoppang', name: '붕어빵 탈', emoji: '🐟', cat: 'hat' },
+      { id: 'croc_hood', name: '악어 얼굴탈', emoji: '🐊', cat: 'hat' },
+      { id: 'chicken_hat', name: '꼬꼬 닭 모자', emoji: '🐔', cat: 'hat' },
+      { id: 'grad_cap', name: '학사모', emoji: '🎓', cat: 'hat' },
+      { id: 'bday_hat', name: '생일 모자', emoji: '🥳', cat: 'hat' },
+      { id: 'santa_hat', name: '산타 모자', emoji: '🎅', cat: 'hat' },
+      { id: 'pumpkin_hat', name: '호박 모자', emoji: '🎃', cat: 'hat' },
+      { id: 'animal_hat', name: '동물 털모자', emoji: '🦊', cat: 'hat' },
+      { id: 'cape', name: '코스튬 망토', emoji: '🧣', cat: 'hat' },
+      // 4) 안경 스타일 (8종)
+      { id: 'black_star_glasses', name: '블랙 별 안경', emoji: '🌟', cat: 'glasses' },
+      { id: 'alien_glasses', name: '외계인 안경', emoji: '👽', cat: 'glasses' },
+      { id: 'pixel_glasses', name: '픽셀 선글라스', emoji: '👾', cat: 'glasses' },
+      { id: 'party_glasses', name: '생일 케이크 안경', emoji: '🎂', cat: 'glasses' },
+      { id: 'heart_glasses', name: '하트 안경', emoji: '🩷', cat: 'glasses' },
+      { id: 'star_glasses', name: '노랑 별 안경', emoji: '⭐', cat: 'glasses' },
+      { id: 'horn_glasses', name: '뿔테 안경', emoji: '👓', cat: 'glasses' },
+      { id: 'sunglasses', name: '선글라스', emoji: '🕶️', cat: 'glasses' }
+    ];
+
+    const FRAMES = [
+      // 1) 사계절 리뉴얼 (4종)
+      { id: 'spring', cat: 'season', name: '🌸 봄 벚꽃', bg1: '#FFE4EC', bg2: '#FFF5F8', border: '#F472B6', textColor: '#9D174D', sub: 'SPRING BLOSSOM' },
+      { id: 'summer', cat: 'season', name: '🌊 여름 바다', bg1: '#BAE6FD', bg2: '#E0F7FF', border: '#0284C7', textColor: '#0C4A6E', sub: 'SUMMER WAVE' },
+      { id: 'autumn', cat: 'season', name: '🍁 가을 단풍', bg1: '#FED7AA', bg2: '#FFF7ED', border: '#EA580C', textColor: '#7C2D12', sub: 'AUTUMN BREEZE' },
+      { id: 'winter', cat: 'season', name: '⛄ 겨울 눈꽃', bg1: '#1E293B', bg2: '#334155', border: '#7DD3FC', textColor: '#F8FAFC', sub: 'WINTER SNOWFALL' },
+      // 2) 캐릭터 감성 (6종)
+      { id: 'pokemon1', cat: 'character', name: '⚡ 포켓몬1', bg1: '#FEF08A', bg2: '#FEF9C3', border: '#EF4444', textColor: '#854D0E', sub: 'PIKA · CHAR · BULBA' },
+      { id: 'pokemon2', cat: 'character', name: '🫧 포켓몬2', bg1: '#E9D5FF', bg2: '#E0F2FE', border: '#8B5CF6', textColor: '#581C87', sub: 'DITTO · SNORLAX · EEVEE' },
+      { id: 'pokemon3', cat: 'character', name: '🦆 포켓몬3', bg1: '#CCFBF1', bg2: '#FEF3C7', border: '#0D9488', textColor: '#115E59', sub: 'PSYDUCK · MEOWTH · WAILMER' },
+      { id: 'ghibli', cat: 'character', name: '🍃 지브리 숲속', bg1: '#D9F99D', bg2: '#F0FDF4', border: '#4D7C0F', textColor: '#365314', sub: 'FOREST FRIENDS' },
+      { id: 'chiikawa', cat: 'character', name: '🫧 치이카와 말랑', bg1: '#FCE7F3', bg2: '#EFF6FF', border: '#F472B6', textColor: '#831843', sub: 'SOFT & CUTE DAY' },
+      { id: 'owl', cat: 'character', name: '🦉 우리 반 부엉이', bg1: '#FEF3C7', bg2: '#FFFBEB', border: '#FF9F1C', textColor: '#92400E', sub: 'CLASS PLAYGROUND' },
+      // 3) 인생네컷 테마·트렌드 (6종)
+      { id: 'film', cat: 'theme', name: '🎞️ 클래식 필름', bg1: '#18181B', bg2: '#27272A', border: '#F59E0B', textColor: '#F8FAFC', sub: 'LIFE FOUR CUTS FILM' },
+      { id: 'birthday', cat: 'theme', name: '🎂 생일 파티', bg1: '#FFF1F2', bg2: '#FEF9C3', border: '#FB7185', textColor: '#BE123C', sub: 'HAPPY BIRTHDAY!' },
+      { id: 'gingham', cat: 'theme', name: '🎀 파스텔 체크', bg1: '#FCE7F3', bg2: '#FDF2F8', border: '#EC4899', textColor: '#9D174D', sub: 'LOVELY CHECK' },
+      { id: 'hanbok', cat: 'theme', name: '🏯 한국 전통', bg1: '#FEF3C7', bg2: '#F5EFE6', border: '#DC2626', textColor: '#7F1D1D', sub: 'KOREA TRADITION' },
+      { id: 'school', cat: 'theme', name: '🎓 새 학기·졸업', bg1: '#DBEAFE', bg2: '#EFF6FF', border: '#2563EB', textColor: '#1E3A8A', sub: 'OUR CLASS STORY' },
+      { id: 'y2k', cat: 'theme', name: '👾 Y2K 픽셀', bg1: '#C4B5FD', bg2: '#A5F3FC', border: '#7C3AED', textColor: '#3B0764', sub: 'RETRO PIXEL 2000' }
+    ];
+
+    const FILTERS = [
+      { id: 'none', name: '기본', emoji: '📷', css: 'none' },
+      { id: 'bright', name: '뽀샤시', emoji: '✨', css: 'brightness(1.13) contrast(1.04) saturate(1.12)' },
+      { id: 'warm', name: '따뜻 필름', emoji: '🎞️', css: 'sepia(0.24) contrast(1.06) brightness(1.05)' },
+      { id: 'bw', name: '흑백 레트로', emoji: '🖤', css: 'grayscale(1) contrast(1.18)' },
+      { id: 'cool', name: '시원 쿨톤', emoji: '🧊', css: 'hue-rotate(10deg) saturate(1.15) brightness(1.05)' },
+      { id: 'vivid', name: '만화 선명', emoji: '🌈', css: 'saturate(1.45) contrast(1.12)' }
+    ];
+
+    const STICKER_LIST = [
+      '🌸', '🌺', '🌻', '🍁', '❄️', '🌈',
+      '👑', '🕶️', '🎀', '⭐', '✨', '💖',
+      '🦉', '🐰', '🐱', '🐶', '🦋', '🍀',
+      '✌️', '🫶', '🎉', '🎂', '💬', '👍'
+    ];
+
+    const PEN_COLORS = [
+      { id: '#FFFFFF', name: '하양' },
+      { id: '#222538', name: '검정' },
+      { id: '#FF6B6B', name: '분홍' },
+      { id: '#FF9F1C', name: '주황' },
+      { id: '#FACC15', name: '노랑' },
+      { id: '#2EC4B6', name: '민트' },
+      { id: '#3B82F6', name: '파랑' }
+    ];
+
+    /* =========================================================
+       4. 앱 상태 관리
+       ========================================================= */
+    const state = {
+      step: 1,
+      inputMode: 'camera',
+      stream: null,
+      facingMode: 'user',
+      mirror: true,
+      timerSec: 5,
+      shotMode: 4,
+      usePoseMission: true,
+      currentPoseIdx: 0,
+      poseQueue: [],
+      arProp: 'none',
+      arCat: 'all',
+      arOffsetY: 0,
+      arScale: 1,
+      isShooting: false,
+      photos: [],
+      selectedIds: [],
+      layout: '1x4',
+      frameId: 'spring',
+      frameCat: 'all',
+      cornerRadius: 18,
+      filterId: 'none',
+      stickers: [],
+      selectedStickerIdx: -1,
+      drawMode: false,
+      penColor: '#FF6B6B',
+      penSize: 11,
+      strokes: [],
+      activeStroke: null,
+      frameClassName: teacherCfg.className,
+      frameMemo: '우리 반 최고! 💛',
+      showDate: true,
+      finalDataUrl: ''
+    };
+
+    let arAnimId = null;
+
+    /* =========================================================
+       5. 공통 헬퍼 함수 (토스트, 모달, 꽃가루, 라운드 사각형)
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      el.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0');
+        el.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const wrap = document.getElementById('modal-wrap');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+    }
+
+    function closeModal() {
+      const wrap = document.getElementById('modal-wrap');
+      wrap.classList.add('hidden');
+      wrap.classList.remove('flex');
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    // 꽃가루 애니메이션
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confettiParts = [];
+    let confettiAnim = null;
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#FF9F1C', '#2EC4B6', '#FF6B6B', '#4EA8DE', '#FACC15', '#8B5CF6'];
+      confettiParts = Array.from({ length: 100 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * 180,
+        w: 8 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      (function tick() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        let alive = 0;
+        confettiParts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += p.vRot;
+          if (p.y < cCanvas.height + 20) {
+            alive++;
+            cCtx.save();
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cCtx.restore();
+          }
+        });
+        if (alive > 0) confettiAnim = requestAnimationFrame(tick);
+        else { cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); confettiAnim = null; }
+      })();
+    }
+
+    function flashScreen() {
+      const fl = document.getElementById('flash-overlay');
+      fl.classList.add('flash');
+      setTimeout(() => fl.classList.remove('flash'), 160);
+    }
+
+    /* =========================================================
+       6. AR 소품 34종 Canvas 일러스트 렌더러
+       ========================================================= */
+    function drawARPropOnContext(ctx, propId, w, h) {
+      if (!propId || propId === 'none') return;
+      ctx.save();
+      const cx = w / 2;
+      const baseScale = (Math.min(w, h) / 480) * (state.arScale || 1);
+      const oy = (state.arOffsetY || 0) * (h / 480);
+
+      function drawBandArc(cy, rx, ry, color, lw) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.06, Math.PI * 1.94);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      function drawStarPath(x, y, outerR, innerR, pts) {
+        ctx.beginPath();
+        for (let i = 0; i < pts * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / pts - Math.PI / 2;
+          const px = x + Math.cos(a) * r;
+          const py = y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawHeartPath(x, y, size) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * 0.35);
+        ctx.bezierCurveTo(x - size * 0.55, y - size * 0.15, x - size * 0.5, y - size * 0.65, x, y - size * 0.28);
+        ctx.bezierCurveTo(x + size * 0.5, y - size * 0.65, x + size * 0.55, y - size * 0.15, x, y + size * 0.35);
+        ctx.closePath();
+      }
+
+      const headY = h * 0.25 + oy;
+      const eyeY = h * 0.44 + oy;
+      const s = baseScale;
+
+      // 1) 폭신한 캐릭터 헤어밴드 4종
+      if (propId.startsWith('hb_')) {
+        const by = headY + 12 * s;
+        const bw = 204 * s;
+        const bh = 66 * s;
+        const isUsagi = propId === 'hb_usagi';
+        const isHachi = propId === 'hb_hachiware';
+        const isMomo = propId === 'hb_momonga';
+        const bandCol = isUsagi ? '#FDE6B8' : '#FFFFFF';
+        const borderCol = isUsagi ? '#E5B97A' : '#E2E8F0';
+        const ink = '#292524';
+
+        if (isUsagi) {
+          [-1, 1].forEach(dir => {
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * 20 * s, by - 58 * s, 14 * s, 36 * s, dir * 0.06, 0, Math.PI * 2);
+            ctx.fillStyle = bandCol; ctx.fill();
+            ctx.strokeStyle = borderCol; ctx.lineWidth = 3 * s; ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * 20 * s, by - 56 * s, 7 * s, 23 * s, dir * 0.06, 0, Math.PI * 2);
+            ctx.fillStyle = '#FBCFE8'; ctx.fill();
+          });
+        } else if (isHachi) {
+          [-1, 1].forEach(dir => {
+            ctx.beginPath();
+            ctx.moveTo(cx + dir * 28 * s, by - 26 * s);
+            ctx.lineTo(cx + dir * 58 * s, by - 66 * s);
+            ctx.lineTo(cx + dir * 74 * s, by - 24 * s);
+            ctx.closePath();
+            ctx.fillStyle = '#60A5FA'; ctx.fill();
+            ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 2.5 * s; ctx.stroke();
+          });
+        } else if (isMomo) {
+          [-1, 1].forEach(dir => {
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * 56 * s, by - 40 * s, 22 * s, 26 * s, dir * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3 * s; ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * 54 * s, by - 38 * s, 12 * s, 16 * s, dir * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = '#BAE6FD'; ctx.fill();
+          });
+        } else {
+          [-56, 56].forEach(dx => {
+            ctx.beginPath(); ctx.arc(cx + dx * s, by - 36 * s, 20 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 3 * s; ctx.stroke();
+          });
+        }
+
+        ctx.save();
+        drawRoundRect(ctx, cx - bw / 2, by - bh / 2, bw, bh, 26 * s);
+        ctx.fillStyle = bandCol;
+        ctx.fill();
+        if (isHachi) {
+          ctx.clip();
+          ctx.beginPath();
+          ctx.moveTo(cx - bw / 2, by - bh / 2);
+          ctx.lineTo(cx + bw / 2, by - bh / 2);
+          ctx.lineTo(cx + bw / 2, by - 14 * s);
+          ctx.quadraticCurveTo(cx + 36 * s, by - 4 * s, cx, by - 18 * s);
+          ctx.quadraticCurveTo(cx - 36 * s, by - 4 * s, cx - bw / 2, by - 14 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#60A5FA'; ctx.fill();
+        }
+        ctx.restore();
+
+        drawRoundRect(ctx, cx - bw / 2, by - bh / 2, bw, bh, 26 * s);
+        ctx.strokeStyle = borderCol; ctx.lineWidth = 3.5 * s; ctx.stroke();
+
+        ctx.strokeStyle = ink; ctx.fillStyle = ink;
+        if (isUsagi) {
+          ctx.lineWidth = 2.5 * s;
+          ctx.beginPath(); ctx.arc(cx - 24 * s, by - 8 * s, 16 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + 24 * s, by - 8 * s, 16 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        } else if (!isMomo) {
+          ctx.lineWidth = 2.6 * s;
+          ctx.beginPath(); ctx.moveTo(cx - 28 * s, by - 14 * s); ctx.lineTo(cx - 18 * s, by - 14 * s); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 18 * s, by - 14 * s); ctx.lineTo(cx + 28 * s, by - 14 * s); ctx.stroke();
+        }
+        [-22, 22].forEach(dx => {
+          ctx.beginPath(); ctx.arc(cx + dx * s, by + 2 * s, 7.5 * s, 0, Math.PI * 2);
+          ctx.fillStyle = isMomo ? '#FFFFFF' : ink; ctx.fill();
+          if (isMomo) {
+            ctx.strokeStyle = ink; ctx.lineWidth = 3 * s; ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + dx * s, by + 2 * s, 3.2 * s, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+          } else {
+            ctx.beginPath(); ctx.arc(cx + (dx - 2) * s, by - 0.5 * s, 2.5 * s, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          }
+        });
+        if (isMomo) {
+          ctx.beginPath(); ctx.ellipse(cx, by + 8 * s, 6 * s, 8 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#BAE6FD'; ctx.fill();
+          ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2 * s;
+          [-1, 1].forEach(dir => {
+            [-4, 6, 16].forEach(dy => {
+              ctx.beginPath(); ctx.moveTo(cx + dir * 58 * s, by + dy * s); ctx.lineTo(cx + dir * 72 * s, by + (dy - 2) * s); ctx.stroke();
+            });
+          });
+        }
+        [-42, 42].forEach(bx => {
+          ctx.beginPath(); ctx.ellipse(cx + bx * s, by + 13 * s, 13 * s, 7.5 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FBCFE8'; ctx.fill();
+          ctx.strokeStyle = '#9D174D'; ctx.lineWidth = 1.8 * s;
+          [-5, 0, 5].forEach(dx => {
+            ctx.beginPath(); ctx.moveTo(cx + (bx + dx - 2) * s, by + 16 * s); ctx.lineTo(cx + (bx + dx + 2) * s, by + 10 * s); ctx.stroke();
+          });
+        });
+        ctx.strokeStyle = ink; ctx.lineWidth = 3 * s; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 10 * s, by + 14 * s);
+        ctx.quadraticCurveTo(cx - 5 * s, by + 20 * s, cx, by + 14 * s);
+        ctx.quadraticCurveTo(cx + 5 * s, by + 20 * s, cx + 10 * s, by + 14 * s);
+        ctx.stroke();
+
+      } else if (propId === 'pink_flop_bunny') {
+        drawBandArc(headY + 36 * s, 94 * s, 70 * s, '#F9A8D4', 15 * s);
+        ctx.save();
+        ctx.translate(cx + 44 * s, headY - 46 * s);
+        ctx.rotate(0.18);
+        ctx.beginPath(); ctx.ellipse(0, 0, 26 * s, 66 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#F9A8D4'; ctx.fill();
+        ctx.strokeStyle = '#F472B6'; ctx.lineWidth = 3 * s; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 4 * s, 13 * s, 44 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FCE7F3'; ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(cx - 42 * s, headY - 26 * s);
+        ctx.rotate(-0.32);
+        ctx.beginPath(); ctx.ellipse(0, 0, 24 * s, 36 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#F472B6'; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-18 * s, -22 * s, 30 * s, 24 * s, -0.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#FBCFE8'; ctx.fill();
+        ctx.strokeStyle = '#F472B6'; ctx.lineWidth = 3 * s; ctx.stroke();
+        ctx.restore();
+
+      } else if (propId === 'shiba_band') {
+        drawBandArc(headY + 40 * s, 96 * s, 70 * s, '#D9A066', 16 * s);
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(cx + dir * 68 * s, headY - 22 * s);
+          ctx.rotate(dir * 0.35);
+          ctx.beginPath();
+          ctx.moveTo(-26 * s, 14 * s);
+          ctx.quadraticCurveTo(-24 * s, -34 * s, 0, -34 * s);
+          ctx.quadraticCurveTo(28 * s, -34 * s, 26 * s, 14 * s);
+          ctx.quadraticCurveTo(0, 24 * s, -26 * s, 14 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#E2B078'; ctx.fill();
+          ctx.strokeStyle = '#C48A4D'; ctx.lineWidth = 3 * s; ctx.stroke();
+          ctx.restore();
+        });
+
+      } else if (propId === 'shark_hood') {
+        const fy = h * 0.48 + oy;
+        const holeRx = 96 * s, holeRy = 98 * s;
+        ctx.fillStyle = '#94A3B8';
+        ctx.beginPath();
+        ctx.moveTo(cx - 20 * s, fy - 134 * s);
+        ctx.quadraticCurveTo(cx - 46 * s, fy - 188 * s, cx - 32 * s, fy - 204 * s);
+        ctx.lineTo(cx, fy - 166 * s);
+        ctx.lineTo(cx + 32 * s, fy - 204 * s);
+        ctx.quadraticCurveTo(cx + 46 * s, fy - 188 * s, cx + 20 * s, fy - 134 * s);
+        ctx.closePath(); ctx.fill();
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 136 * s, fy + 24 * s);
+          ctx.quadraticCurveTo(cx + dir * 194 * s, fy + 48 * s, cx + dir * 188 * s, fy + 76 * s);
+          ctx.lineTo(cx + dir * 124 * s, fy + 66 * s);
+          ctx.closePath(); ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.ellipse(cx, fy - 10 * s, 152 * s, 154 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, fy + 24 * s, holeRx, holeRy, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#9CA3AF'; ctx.fill('evenodd');
+        ctx.beginPath();
+        ctx.ellipse(cx, fy + 24 * s, holeRx + 6 * s, holeRy + 6 * s, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 10 * s; ctx.stroke();
+        const teeth = 18;
+        ctx.fillStyle = '#FFFFFF';
+        for (let i = 0; i < teeth; i++) {
+          const a = (i * Math.PI * 2) / teeth;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a - 0.12) * (holeRx + 3 * s), fy + 24 * s + Math.sin(a - 0.12) * (holeRy + 3 * s));
+          ctx.lineTo(cx + Math.cos(a) * (holeRx - 16 * s), fy + 24 * s + Math.sin(a) * (holeRy - 16 * s));
+          ctx.lineTo(cx + Math.cos(a + 0.12) * (holeRx + 3 * s), fy + 24 * s + Math.sin(a + 0.12) * (holeRy + 3 * s));
+          ctx.closePath(); ctx.fill();
+        }
+        [-64, 64].forEach((dx, idx) => {
+          const dir = idx === 0 ? -1 : 1;
+          ctx.beginPath(); ctx.arc(cx + dx * s, fy - 96 * s, 24 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + (dx - dir * 4) * s, fy - 96 * s, 14 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#1E293B'; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx + (dx - dir * 24) * s, fy - 102 * s); ctx.lineTo(cx + (dx + dir * 26) * s, fy - 120 * s);
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 8 * s; ctx.lineCap = 'round'; ctx.stroke();
+        });
+
+      } else if (propId === 'bungeoppang') {
+        const fy = h * 0.48 + oy;
+        const holeR = 88 * s;
+        ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx + 96 * s, fy - 18 * s);
+        ctx.quadraticCurveTo(cx + 178 * s, fy - 110 * s, cx + 216 * s, fy - 58 * s);
+        ctx.quadraticCurveTo(cx + 226 * s, fy, cx + 210 * s, fy + 66 * s);
+        ctx.quadraticCurveTo(cx + 172 * s, fy + 108 * s, cx + 96 * s, fy + 24 * s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(cx - 26 * s, fy, 178 * s, 134 * s, 0, 0, Math.PI * 2);
+        ctx.arc(cx + 8 * s, fy + 8 * s, holeR, 0, Math.PI * 2);
+        const bg = ctx.createLinearGradient(cx - 190 * s, fy - 130 * s, cx + 140 * s, fy + 130 * s);
+        bg.addColorStop(0, '#FDBA74'); bg.addColorStop(1, '#EA580C');
+        ctx.fillStyle = bg; ctx.fill('evenodd');
+        ctx.beginPath(); ctx.arc(cx + 8 * s, fy + 8 * s, holeR, 0, Math.PI * 2);
+        ctx.strokeStyle = '#C2410C'; ctx.lineWidth = 6 * s; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 136 * s, fy - 24 * s, 18 * s, 0, Math.PI * 2);
+        ctx.strokeStyle = '#B45309'; ctx.lineWidth = 4 * s; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 136 * s, fy - 24 * s, 8 * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#9A3412'; ctx.fill();
+        [-28, 0, 28].forEach(dy => {
+          ctx.beginPath(); ctx.moveTo(cx + 126 * s, fy + dy * 0.4 * s); ctx.lineTo(cx + 194 * s, fy + dy * 1.4 * s);
+          ctx.strokeStyle = '#B45309'; ctx.lineWidth = 4 * s; ctx.stroke();
+        });
+
+      } else if (propId === 'croc_hood') {
+        const fy = h * 0.48 + oy;
+        const holeRx = 98 * s, holeRy = 94 * s;
+        ctx.beginPath();
+        ctx.ellipse(cx, fy - 6 * s, 152 * s, 148 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, fy + 28 * s, holeRx, holeRy, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#84CC16'; ctx.fill('evenodd');
+        [-64, 64].forEach((dx, idx) => {
+          const dir = idx === 0 ? -1 : 1;
+          ctx.beginPath(); ctx.arc(cx + dx * s, fy - 122 * s, 38 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#84CC16'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + dx * s, fy - 114 * s, 22 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + (dx - dir * 3) * s, fy - 114 * s, 12 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#1E293B'; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx + (dx - dir * 24) * s, fy - 122 * s); ctx.lineTo(cx + (dx + dir * 24) * s, fy - 134 * s);
+          ctx.strokeStyle = '#4D7C0F'; ctx.lineWidth = 10 * s; ctx.lineCap = 'round'; ctx.stroke();
+        });
+        [-22, 22].forEach(dx => {
+          ctx.beginPath(); ctx.arc(cx + dx * s, fy - 86 * s, 6 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#4D7C0F'; ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.ellipse(cx, fy + 28 * s, holeRx + 6 * s, holeRy + 6 * s, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#E11D48'; ctx.lineWidth = 10 * s; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        for (let i = 0; i < 10; i++) {
+          const a = Math.PI * 1.12 + (i / 9) * (Math.PI * 0.76);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a - 0.1) * (holeRx + 3 * s), fy + 28 * s + Math.sin(a - 0.1) * (holeRy + 3 * s));
+          ctx.lineTo(cx + Math.cos(a) * (holeRx - 18 * s), fy + 28 * s + Math.sin(a) * (holeRy - 18 * s));
+          ctx.lineTo(cx + Math.cos(a + 0.1) * (holeRx + 3 * s), fy + 28 * s + Math.sin(a + 0.1) * (holeRy + 3 * s));
+          ctx.closePath(); ctx.fill();
+        }
+
+      } else if (propId === 'chicken_hat') {
+        const cy = headY + 28 * s;
+        ctx.beginPath(); ctx.arc(cx, cy, 108 * s, Math.PI, Math.PI * 2); ctx.closePath();
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 4 * s; ctx.stroke();
+        drawHeartPath(cx, cy - 114 * s, 56 * s);
+        ctx.fillStyle = '#FB7185'; ctx.fill();
+        [-42, 42].forEach(dx => {
+          ctx.beginPath(); ctx.arc(cx + dx * s, cy - 38 * s, 12 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#18181B'; ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.moveTo(cx - 24 * s, cy - 16 * s);
+        ctx.quadraticCurveTo(cx, cy - 42 * s, cx + 24 * s, cy - 16 * s);
+        ctx.quadraticCurveTo(cx, cy - 22 * s, cx - 24 * s, cy - 16 * s);
+        ctx.fillStyle = '#FCD34D'; ctx.fill();
+
+      } else if (propId === 'black_star_glasses') {
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 10 * s; ctx.fillStyle = '#18181B';
+        [-64, 64].forEach(dx => {
+          drawStarPath(cx + dx * s, eyeY, 48 * s, 25 * s, 5);
+          ctx.fill(); ctx.stroke();
+        });
+        drawStarPath(cx, eyeY - 4 * s, 18 * s, 8 * s, 5);
+        ctx.fillStyle = '#F97316'; ctx.fill();
+
+      } else if (propId === 'alien_glasses') {
+        ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 10 * s; ctx.fillStyle = '#111827';
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(cx + dir * 58 * s, eyeY);
+          ctx.rotate(dir * -0.42);
+          ctx.beginPath(); ctx.ellipse(0, 0, 54 * s, 32 * s, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-14 * s, -10 * s, 16 * s, 6 * s, -0.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+          ctx.restore();
+        });
+        ctx.beginPath(); ctx.moveTo(cx - 18 * s, eyeY + 8 * s); ctx.lineTo(cx + 18 * s, eyeY + 8 * s);
+        ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 9 * s; ctx.stroke();
+
+      } else if (propId === 'pixel_glasses') {
+        const px = 9 * s;
+        const startX = cx - 12 * px;
+        const startY = eyeY - 2.5 * px;
+        const rows = [
+          '111111111111111111111111',
+          '111111111111111111111111',
+          '0011W1W111000011W1W11100',
+          '00011W11100000011W111000',
+          '000011110000000011110000'
+        ];
+        rows.forEach((rowStr, r) => {
+          for (let c = 0; c < rowStr.length; c++) {
+            const ch = rowStr[c];
+            if (ch === '0') continue;
+            ctx.fillStyle = ch === 'W' ? '#FFFFFF' : '#0F172A';
+            ctx.fillRect(startX + c * px, startY + r * px, px + 0.5, px + 0.5);
+          }
+        });
+
+      } else if (propId === 'bunny') {
+        drawBandArc(headY + 34 * s, 96 * s, 72 * s, '#FFFFFF', 14 * s);
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(cx + dir * 48 * s, headY - 44 * s);
+          ctx.rotate(dir * 0.16);
+          ctx.beginPath(); ctx.ellipse(0, 0, 26 * s, 66 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 3 * s; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 5 * s, 14 * s, 44 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FBCFE8'; ctx.fill();
+          ctx.restore();
+        });
+
+      } else if (propId === 'cat') {
+        drawBandArc(headY + 38 * s, 96 * s, 72 * s, '#1E293B', 14 * s);
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 24 * s, headY - 26 * s);
+          ctx.lineTo(cx + dir * 74 * s, headY - 82 * s);
+          ctx.lineTo(cx + dir * 88 * s, headY - 12 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#1E293B'; ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 38 * s, headY - 26 * s);
+          ctx.lineTo(cx + dir * 68 * s, headY - 64 * s);
+          ctx.lineTo(cx + dir * 76 * s, headY - 20 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#FDA4AF'; ctx.fill();
+        });
+
+      } else if (propId === 'bear') {
+        drawBandArc(headY + 38 * s, 96 * s, 72 * s, '#8B5A2B', 14 * s);
+        [-1, 1].forEach(dir => {
+          ctx.beginPath(); ctx.arc(cx + dir * 64 * s, headY - 34 * s, 34 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#8B5A2B'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + dir * 64 * s, headY - 34 * s, 19 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#D2A679'; ctx.fill();
+        });
+
+      } else if (propId === 'puppy') {
+        drawBandArc(headY + 34 * s, 96 * s, 70 * s, '#F5E6D3', 14 * s);
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(cx + dir * 94 * s, headY + 20 * s);
+          ctx.rotate(dir * -0.22);
+          ctx.beginPath(); ctx.ellipse(0, 0, 26 * s, 58 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#D9B38C'; ctx.fill();
+          ctx.strokeStyle = '#C49A6C'; ctx.lineWidth = 3 * s; ctx.stroke();
+          ctx.restore();
+        });
+
+      } else if (propId === 'dino') {
+        drawBandArc(headY + 38 * s, 98 * s, 72 * s, '#4D7C0F', 18 * s);
+        [-58, -28, 0, 28, 58].forEach((dx, idx) => {
+          const dy = Math.abs(dx) * 0.34;
+          const sz = idx === 2 ? 28 : 22;
+          ctx.save();
+          ctx.translate(cx + dx * s, headY - 36 * s + dy * s);
+          ctx.rotate((dx / 120) * 0.8);
+          ctx.beginPath();
+          ctx.moveTo(-14 * s, 8 * s); ctx.lineTo(0, -sz * s); ctx.lineTo(14 * s, 8 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#FACC15'; ctx.fill();
+          ctx.strokeStyle = '#CA8A04'; ctx.lineWidth = 2.5 * s; ctx.stroke();
+          ctx.restore();
+        });
+
+      } else if (propId === 'devil') {
+        drawBandArc(headY + 38 * s, 94 * s, 70 * s, '#1E293B', 11 * s);
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 40 * s, headY - 26 * s);
+          ctx.quadraticCurveTo(cx + dir * 92 * s, headY - 44 * s, cx + dir * 74 * s, headY - 94 * s);
+          ctx.quadraticCurveTo(cx + dir * 56 * s, headY - 56 * s, cx + dir * 68 * s, headY - 14 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#DC2626'; ctx.fill();
+          ctx.strokeStyle = '#991B1B'; ctx.lineWidth = 2.5 * s; ctx.stroke();
+        });
+
+      } else if (propId === 'ribbon') {
+        const ry = headY - 26 * s;
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx, ry);
+          ctx.quadraticCurveTo(cx + dir * 76 * s, ry - 48 * s, cx + dir * 82 * s, ry);
+          ctx.quadraticCurveTo(cx + dir * 76 * s, ry + 48 * s, cx, ry);
+          ctx.fillStyle = '#F9A8D4'; ctx.fill();
+          ctx.strokeStyle = '#DB2777'; ctx.lineWidth = 3 * s; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 10 * s, ry + 10 * s);
+          ctx.lineTo(cx + dir * 48 * s, ry + 56 * s);
+          ctx.lineTo(cx + dir * 24 * s, ry + 62 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#F472B6'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.ellipse(cx, ry, 18 * s, 16 * s, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#EC4899'; ctx.fill();
+
+      } else if (propId === 'flower_crown') {
+        drawBandArc(headY + 26 * s, 108 * s, 50 * s, '#65A30D', 10 * s);
+        const fColors = ['#F472B6', '#FBBF24', '#FFFFFF', '#FB7185', '#F9A8D4', '#FDE047', '#F472B6'];
+        [-96, -66, -34, 0, 34, 66, 96].forEach((dx, i) => {
+          const dy = (dx * dx) / 360;
+          const fx = cx + dx * s, fy = headY - 22 * s + dy * s;
+          for (let p = 0; p < 5; p++) {
+            const a = (p * Math.PI * 2) / 5;
+            ctx.beginPath();
+            ctx.arc(fx + Math.cos(a) * 10 * s, fy + Math.sin(a) * 10 * s, 9 * s, 0, Math.PI * 2);
+            ctx.fillStyle = fColors[i]; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(fx, fy, 6 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#F59E0B'; ctx.fill();
+        });
+
+      } else if (propId === 'crown') {
+        const cy = headY - 12 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx - 72 * s, cy + 16 * s);
+        ctx.lineTo(cx - 82 * s, cy - 46 * s);
+        ctx.lineTo(cx - 38 * s, cy - 12 * s);
+        ctx.lineTo(cx, cy - 66 * s);
+        ctx.lineTo(cx + 38 * s, cy - 12 * s);
+        ctx.lineTo(cx + 82 * s, cy - 46 * s);
+        ctx.lineTo(cx + 72 * s, cy + 16 * s);
+        ctx.closePath();
+        const cg = ctx.createLinearGradient(cx, cy - 66 * s, cx, cy + 16 * s);
+        cg.addColorStop(0, '#FDE047'); cg.addColorStop(1, '#D97706');
+        ctx.fillStyle = cg; ctx.fill();
+        ctx.strokeStyle = '#92400E'; ctx.lineWidth = 3 * s; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy - 14 * s, 10 * s, 0, Math.PI * 2); ctx.fillStyle = '#EF4444'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 42 * s, cy - 2 * s, 7 * s, 0, Math.PI * 2); ctx.fillStyle = '#3B82F6'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 42 * s, cy - 2 * s, 7 * s, 0, Math.PI * 2); ctx.fillStyle = '#3B82F6'; ctx.fill();
+
+      } else if (propId === 'hairpin') {
+        const px = cx + 68 * s, py = headY - 6 * s;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(0.28);
+        drawRoundRect(ctx, -44 * s, -8 * s, 88 * s, 16 * s, 8 * s);
+        ctx.fillStyle = '#F59E0B'; ctx.fill();
+        for (let p = 0; p < 5; p++) {
+          const a = (p * Math.PI * 2) / 5;
+          ctx.beginPath(); ctx.arc(14 * s + Math.cos(a) * 15 * s, Math.sin(a) * 15 * s, 12 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFBEB'; ctx.fill();
+          ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2 * s; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(14 * s, 0, 8 * s, 0, Math.PI * 2); ctx.fillStyle = '#FDE68A'; ctx.fill();
+        ctx.restore();
+
+      } else if (propId === 'heart_glasses') {
+        [-58, 58].forEach(dx => {
+          drawHeartPath(cx + dx * s, eyeY + 8 * s, 88 * s);
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.38)'; ctx.fill();
+          ctx.strokeStyle = '#EC4899'; ctx.lineWidth = 7 * s; ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(cx - 16 * s, eyeY - 4 * s); ctx.lineTo(cx + 16 * s, eyeY - 4 * s);
+        ctx.strokeStyle = '#EC4899'; ctx.lineWidth = 6 * s; ctx.stroke();
+
+      } else if (propId === 'star_glasses') {
+        [-60, 60].forEach(dx => {
+          drawStarPath(cx + dx * s, eyeY, 48 * s, 24 * s, 5);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.25)'; ctx.fill();
+          ctx.strokeStyle = '#EAB308'; ctx.lineWidth = 7 * s; ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(cx - 16 * s, eyeY - 2 * s); ctx.lineTo(cx + 16 * s, eyeY - 2 * s);
+        ctx.strokeStyle = '#EAB308'; ctx.lineWidth = 6 * s; ctx.stroke();
+
+      } else if (propId === 'horn_glasses') {
+        [-56, 56].forEach(dx => {
+          drawRoundRect(ctx, cx + dx * s - 42 * s, eyeY - 30 * s, 84 * s, 60 * s, 18 * s);
+          ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+          ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 8 * s; ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(cx - 14 * s, eyeY - 6 * s); ctx.lineTo(cx + 14 * s, eyeY - 6 * s);
+        ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 8 * s; ctx.stroke();
+
+      } else if (propId === 'sunglasses') {
+        [-58, 58].forEach(dx => {
+          drawRoundRect(ctx, cx + dx * s - 46 * s, eyeY - 30 * s, 92 * s, 62 * s, 18 * s);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'; ctx.fill();
+          ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 6 * s; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx + dx * s - 28 * s, eyeY - 20 * s);
+          ctx.lineTo(cx + dx * s - 8 * s, eyeY - 20 * s);
+          ctx.lineTo(cx + dx * s - 24 * s, eyeY + 14 * s);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 5 * s; ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(cx - 14 * s, eyeY - 12 * s); ctx.lineTo(cx + 14 * s, eyeY - 12 * s);
+        ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 8 * s; ctx.stroke();
+
+      } else if (propId === 'party_glasses') {
+        [-58, 58].forEach(dx => {
+          ctx.beginPath(); ctx.arc(cx + dx * s, eyeY + 6 * s, 40 * s, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(24, 24, 27, 0.85)'; ctx.fill();
+          ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 8 * s; ctx.stroke();
+          [-20, 0, 20].forEach((cdx, i) => {
+            const cols = ['#38BDF8', '#EF4444', '#FACC15'];
+            drawRoundRect(ctx, cx + (dx + cdx - 6) * s, eyeY - 72 * s, 12 * s, 36 * s, 4 * s);
+            ctx.fillStyle = cols[i]; ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + (dx + cdx) * s, eyeY - 82 * s, 6 * s, 10 * s, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#F97316'; ctx.fill();
+          });
+          ctx.beginPath();
+          ctx.arc(cx + (dx - 22) * s, eyeY - 30 * s, 16 * s, 0, Math.PI * 2);
+          ctx.arc(cx + dx * s, eyeY - 34 * s, 20 * s, 0, Math.PI * 2);
+          ctx.arc(cx + (dx + 22) * s, eyeY - 30 * s, 16 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+
+      } else if (propId === 'grad_cap') {
+        const cy = headY - 10 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 58 * s); ctx.lineTo(cx + 114 * s, cy - 16 * s);
+        ctx.lineTo(cx, cy + 20 * s); ctx.lineTo(cx - 114 * s, cy - 16 * s);
+        ctx.closePath();
+        ctx.fillStyle = '#1E293B'; ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3 * s; ctx.stroke();
+        drawRoundRect(ctx, cx - 56 * s, cy + 4 * s, 112 * s, 34 * s, 10 * s);
+        ctx.fillStyle = '#0F172A'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx, cy - 16 * s); ctx.lineTo(cx + 84 * s, cy - 8 * s); ctx.lineTo(cx + 88 * s, cy + 44 * s);
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 5 * s; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 88 * s, cy + 50 * s, 9 * s, 0, Math.PI * 2); ctx.fillStyle = '#EAB308'; ctx.fill();
+
+      } else if (propId === 'bday_hat') {
+        const cy = headY + 12 * s;
+        ctx.beginPath(); ctx.moveTo(cx, cy - 122 * s); ctx.lineTo(cx - 72 * s, cy + 10 * s); ctx.lineTo(cx + 72 * s, cy + 10 * s);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3 * s; ctx.stroke();
+        [[-22, -20, '#F472B6'], [18, -32, '#38BDF8'], [-8, -62, '#FACC15'], [28, -4, '#A855F7'], [-36, -2, '#34D399']].forEach(([dx, dy, c]) => {
+          ctx.beginPath(); ctx.arc(cx + dx * s, cy + dy * s, 9 * s, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(cx, cy - 128 * s, 16 * s, 0, Math.PI * 2); ctx.fillStyle = '#FACC15'; ctx.fill();
+        drawRoundRect(ctx, cx - 78 * s, cy + 2 * s, 156 * s, 16 * s, 8 * s); ctx.fillStyle = '#F59E0B'; ctx.fill();
+
+      } else if (propId === 'santa_hat') {
+        const cy = headY + 10 * s;
+        ctx.beginPath();
+        ctx.moveTo(cx - 86 * s, cy);
+        ctx.quadraticCurveTo(cx - 10 * s, cy - 130 * s, cx + 104 * s, cy - 42 * s);
+        ctx.quadraticCurveTo(cx + 76 * s, cy - 10 * s, cx + 86 * s, cy);
+        ctx.closePath();
+        ctx.fillStyle = '#DC2626'; ctx.fill();
+        drawRoundRect(ctx, cx - 94 * s, cy - 14 * s, 188 * s, 30 * s, 15 * s);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 106 * s, cy - 36 * s, 20 * s, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+
+      } else if (propId === 'pumpkin_hat') {
+        const cy = headY - 10 * s;
+        [-44, 44, -22, 22, 0].forEach((dx, idx) => {
+          ctx.beginPath();
+          ctx.ellipse(cx + dx * s, cy, (idx === 4 ? 36 : 32) * s, 44 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? '#F97316' : '#EA580C'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.moveTo(cx, cy - 38 * s); ctx.quadraticCurveTo(cx + 12 * s, cy - 66 * s, cx + 6 * s, cy - 72 * s);
+        ctx.strokeStyle = '#4D7C0F'; ctx.lineWidth = 10 * s; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx + 26 * s, cy - 52 * s, 22 * s, 11 * s, -0.35, 0, Math.PI * 2);
+        ctx.fillStyle = '#65A30D'; ctx.fill();
+
+      } else if (propId === 'animal_hat') {
+        const cy = headY + 14 * s;
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 82 * s, cy);
+          ctx.lineTo(cx + dir * 102 * s, cy + 148 * s);
+          ctx.lineTo(cx + dir * 68 * s, cy + 148 * s);
+          ctx.lineTo(cx + dir * 62 * s, cy + 10 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#E5B076'; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + dir * 85 * s, cy + 154 * s, 20 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFBEB'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.ellipse(cx, cy - 10 * s, 96 * s, 58 * s, 0, Math.PI, Math.PI * 2);
+        ctx.fillStyle = '#E5B076'; ctx.fill();
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dir * 40 * s, cy - 52 * s); ctx.lineTo(cx + dir * 74 * s, cy - 94 * s); ctx.lineTo(cx + dir * 84 * s, cy - 34 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#D99B58'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(cx - 24 * s, cy - 32 * s, 6 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 24 * s, cy - 32 * s, 6 * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#222538'; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, cy - 22 * s, 10 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fillStyle = '#222538'; ctx.fill();
+
+      } else if (propId === 'cape') {
+        const cy = h * 0.78 + oy;
+        ctx.beginPath();
+        ctx.moveTo(cx - 72 * s, cy - 20 * s);
+        ctx.lineTo(cx - 178 * s, h + 10);
+        ctx.lineTo(cx + 178 * s, h + 10);
+        ctx.lineTo(cx + 72 * s, cy - 20 * s);
+        ctx.closePath();
+        ctx.fillStyle = '#B91C1C'; ctx.fill();
+        drawRoundRect(ctx, cx - 80 * s, cy - 36 * s, 160 * s, 30 * s, 15 * s);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        [-1, 1].forEach(dir => {
+          ctx.beginPath(); ctx.moveTo(cx, cy - 16 * s); ctx.lineTo(cx + dir * 24 * s, cy + 32 * s);
+          ctx.strokeStyle = '#FECDD3'; ctx.lineWidth = 4 * s; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + dir * 26 * s, cy + 38 * s, 14 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    function renderARPropButtons() {
+      const arGrid = document.getElementById('ar-prop-grid');
+      const filtered = AR_PROPS.filter(p => state.arCat === 'all' || p.id === 'none' || p.cat === state.arCat);
+      arGrid.innerHTML = filtered.map(p => {
+        const active = state.arProp === p.id;
+        return `
+          <button type="button" data-ar="${p.id}" class="ar-opt py-1.5 px-1.5 rounded-xl border-2 text-[11px] font-extrabold transition flex flex-col items-center gap-0.5 ${active ? 'border-amber-400 bg-amber-50 text-amber-900 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
+            <span class="text-base sm:text-lg leading-none">${p.emoji}</span>
+            <span class="truncate w-full text-center">${p.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      arGrid.querySelectorAll('.ar-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.arProp = b.dataset.ar;
+          renderARPropButtons();
+          updateARAdjustBar();
+        });
+      });
+    }
+
+    function updateARAdjustBar() {
+      const bar = document.getElementById('ar-adjust-bar');
+      if (state.arProp === 'none') bar.classList.add('hidden');
+      else bar.classList.remove('hidden');
+    }
+
+    function startAROverlayLoop() {
+      if (arAnimId) cancelAnimationFrame(arAnimId);
+      const video = document.getElementById('camera-video');
+      const arCanvas = document.getElementById('ar-overlay-canvas');
+      const arCtx = arCanvas.getContext('2d');
+
+      function loop() {
+        if (state.step === 1 && state.inputMode === 'camera') {
+          const rect = video.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            if (arCanvas.width !== Math.round(rect.width) || arCanvas.height !== Math.round(rect.height)) {
+              arCanvas.width = Math.round(rect.width);
+              arCanvas.height = Math.round(rect.height);
+            }
+            arCtx.clearRect(0, 0, arCanvas.width, arCanvas.height);
+            drawARPropOnContext(arCtx, state.arProp, arCanvas.width, arCanvas.height);
+          }
+        }
+        arAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    /* =========================================================
+       7. 카메라 제어 & 자동 카운트다운 촬영 & 샘플 생성
+       ========================================================= */
+    async function startCamera() {
+      const video = document.getElementById('camera-video');
+      const placeholder = document.getElementById('camera-placeholder');
+      const statusText = document.getElementById('camera-status-text');
+      const statusSub = document.getElementById('camera-status-sub');
+
+      stopCamera();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('NO_CAMERA_API');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        state.stream = stream;
+        video.srcObject = stream;
+        await video.play();
+        placeholder.classList.add('hidden');
+        updateMirrorUI();
+        startAROverlayLoop();
+        showToast('🎥 카메라가 켜졌어요! 포즈를 잡고 촬영해 보세요!');
+      } catch (err) {
+        placeholder.classList.remove('hidden');
+        statusText.textContent = '⚠️ 카메라를 켤 수 없어요 (권한 거부 또는 카메라 없음)';
+        statusSub.textContent = '브라우저 권한 허용을 확인하거나, [앨범 불러오기]·[샘플 4장 넣기]를 이용해 주세요.';
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      const video = document.getElementById('camera-video');
+      if (video) video.srcObject = null;
+    }
+
+    function updateMirrorUI() {
+      const video = document.getElementById('camera-video');
+      const btn = document.getElementById('btn-mirror-cam');
+      video.style.transform = state.mirror ? 'scaleX(-1)' : 'none';
+      btn.textContent = state.mirror ? '🪞 거울 ON' : '🪞 거울 OFF';
+      btn.className = state.mirror
+        ? 'px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-extrabold transition'
+        : 'px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-600 border border-slate-200 text-xs sm:text-sm font-extrabold transition';
+    }
+
+    function captureOneFrame() {
+      const video = document.getElementById('camera-video');
+      if (!state.stream || !video.videoWidth) {
+        showToast('🎥 먼저 [카메라 켜기]를 누르거나 [샘플 4장 넣기]를 이용해 주세요!');
+        return false;
+      }
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const targetRatio = 4 / 3;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vw / vh > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+
+      const cap = document.createElement('canvas');
+      cap.width = 960;
+      cap.height = 720;
+      const ctx = cap.getContext('2d');
+      ctx.save();
+      if (state.mirror) {
+        ctx.translate(cap.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cap.width, cap.height);
+      ctx.restore();
+
+      drawARPropOnContext(ctx, state.arProp, cap.width, cap.height);
+
+      const dataUrl = cap.toDataURL('image/jpeg', 0.92);
+      addPhotoToTray(dataUrl);
+      flashScreen();
+      SoundFX.playShutter();
+      return true;
+    }
+
+    function addPhotoToTray(dataUrl) {
+      if (state.photos.length >= 6) {
+        const removed = state.photos.shift();
+        state.selectedIds = state.selectedIds.filter(id => id !== removed.id);
+      }
+      const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const img = new Image();
+      img.onload = () => {
+        state.photos.push({ id, dataUrl, img });
+        if (state.selectedIds.length < 4) state.selectedIds.push(id);
+        renderPhotoTray();
+      };
+      img.src = dataUrl;
+    }
+
+    async function runAutoShoot() {
+      if (state.isShooting) return;
+      if (!state.stream) {
+        await startCamera();
+        if (!state.stream) return;
+      }
+      state.isShooting = true;
+      state.photos = [];
+      state.selectedIds = [];
+      state.poseQueue = buildShuffledPoses(state.shotMode);
+      renderPhotoTray();
+
+      const total = state.shotMode;
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-num');
+      const subEl = document.getElementById('countdown-sub');
+      const pill = document.getElementById('shot-progress-pill');
+      const btnAuto = document.getElementById('btn-auto-shoot');
+      btnAuto.disabled = true;
+      overlay.classList.remove('hidden');
+      pill.classList.remove('hidden');
+
+      for (let shot = 1; shot <= total; shot++) {
+        state.currentPoseIdx = state.poseQueue[shot - 1] ?? ((shot - 1) % POSE_MISSIONS.length);
+        updatePoseMissionUI(shot);
+        pill.textContent = `● 촬영 중 ${shot} / ${total}`;
+        subEl.textContent = `${shot}번째 컷! ${state.usePoseMission ? POSE_MISSIONS[state.currentPoseIdx] : '포즈를 잡아요!'}`;
+
+        for (let sec = state.timerSec; sec >= 1; sec--) {
+          numEl.textContent = sec;
+          numEl.classList.remove('count-pop');
+          void numEl.offsetWidth;
+          numEl.classList.add('count-pop');
+          SoundFX.playBeep();
+          await new Promise(r => setTimeout(r, 920));
+        }
+
+        numEl.textContent = '📸';
+        captureOneFrame();
+        await new Promise(r => setTimeout(r, 550));
+      }
+
+      overlay.classList.add('hidden');
+      pill.classList.add('hidden');
+      btnAuto.disabled = false;
+      state.isShooting = false;
+      SoundFX.playFanfare();
+      showToast(total === 6 ? '🌟 6장 촬영 완료! 아래 보관함에서 베스트 4장을 골라 주세요!' : '🎉 4장 촬영 완료! 이제 예쁜 프레임을 꾸며 보아요!');
+    }
+
+    function generateSamplePhotos() {
+      SoundFX.playFanfare();
+      state.photos = [];
+      state.selectedIds = [];
+      const scenes = [
+        { bg1: '#FFE4E6', bg2: '#FFF5F8', emoji: '🦉', sub: '1컷 · 씩씩하게 브이! ✌️', accent: '#F472B6' },
+        { bg1: '#BAE6FD', bg2: '#E0F7FF', emoji: '🐻', sub: '2컷 · 사랑스러운 볼하트! 🫶', accent: '#0284C7' },
+        { bg1: '#FED7AA', bg2: '#FFF7ED', emoji: '🐰', sub: '3컷 · 예쁜 꽃받침 포즈! 🌸', accent: '#EA580C' },
+        { bg1: '#DCFCE7', bg2: '#F0FDF4', emoji: '🐱', sub: '4컷 · 최고예요 엄지 척! 👍', accent: '#16A34A' }
+      ];
+      scenes.forEach(sc => {
+        const cv = document.createElement('canvas');
+        cv.width = 960; cv.height = 720;
+        const ctx = cv.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 960, 720);
+        g.addColorStop(0, sc.bg1); g.addColorStop(1, sc.bg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 720);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.arc(480, 320, 175, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.font = '210px sans-serif';
+        ctx.fillText(sc.emoji, 480, 395);
+        ctx.fillStyle = sc.accent;
+        ctx.font = '900 42px "Noto Sans KR", sans-serif';
+        ctx.fillText(sc.sub, 480, 585);
+        addPhotoToTray(cv.toDataURL('image/png'));
+      });
+      showToast('🦉 귀여운 샘플 4장이 들어왔어요! [프레임 꾸미러 가기]를 눌러 보세요!');
+    }
+
+    function renderPhotoTray() {
+      const tray = document.getElementById('photo-tray');
+      const countEl = document.getElementById('selected-count-text');
+      const nextBtn = document.getElementById('btn-go-step2');
+
+      countEl.textContent = state.selectedIds.length;
+      nextBtn.disabled = state.selectedIds.length !== 4;
+
+      if (state.photos.length === 0) {
+        tray.innerHTML = `
+          <div class="col-span-full py-6 text-center text-xs sm:text-sm font-bold text-slate-400 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+            아직 사진이 없어요. 위에서 촬영하거나 앨범에서 4장을 불러와 주세요!
+          </div>
+        `;
+        return;
+      }
+
+      tray.innerHTML = state.photos.map(p => {
+        const selIdx = state.selectedIds.indexOf(p.id);
+        const isSel = selIdx >= 0;
+        return `
+          <div class="relative rounded-2xl overflow-hidden border-4 ${isSel ? 'border-emerald-400 shadow-md' : 'border-slate-200 opacity-70'} bg-slate-100 aspect-[4/3] group">
+            <img src="${p.dataUrl}" alt="촬영 사진" data-toggle-id="${p.id}" class="w-full h-full object-cover cursor-pointer">
+            ${isSel ? `<span class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center shadow">${selIdx + 1}</span>` : ''}
+            <button type="button" data-del-id="${p.id}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/70 text-white text-[11px] font-black flex items-center justify-center">✖</button>
+            ${isSel ? `
+              <div class="absolute bottom-1 inset-x-1 flex justify-between px-1">
+                <button type="button" data-move="left" data-move-id="${p.id}" class="px-1.5 py-0.5 rounded-lg bg-white/90 text-slate-800 text-[11px] font-black shadow">◀</button>
+                <button type="button" data-move="right" data-move-id="${p.id}" class="px-1.5 py-0.5 rounded-lg bg-white/90 text-slate-800 text-[11px] font-black shadow">▶</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      tray.querySelectorAll('[data-toggle-id]').forEach(img => {
+        img.addEventListener('click', () => {
+          SoundFX.playClick();
+          const id = img.dataset.toggleId;
+          const idx = state.selectedIds.indexOf(id);
+          if (idx >= 0) {
+            state.selectedIds.splice(idx, 1);
+          } else if (state.selectedIds.length < 4) {
+            state.selectedIds.push(id);
+          } else {
+            showToast('💡 이미 4장을 골랐어요! 다른 사진을 선택 해제한 뒤 눌러 주세요.');
+          }
+          renderPhotoTray();
+        });
+      });
+
+      tray.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SoundFX.playClick();
+          const id = btn.dataset.delId;
+          state.photos = state.photos.filter(p => p.id !== id);
+          state.selectedIds = state.selectedIds.filter(x => x !== id);
+          renderPhotoTray();
+        });
+      });
+
+      tray.querySelectorAll('[data-move-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SoundFX.playClick();
+          const id = btn.dataset.moveId;
+          const dir = btn.dataset.move;
+          const idx = state.selectedIds.indexOf(id);
+          if (dir === 'left' && idx > 0) {
+            [state.selectedIds[idx - 1], state.selectedIds[idx]] = [state.selectedIds[idx], state.selectedIds[idx - 1]];
+          } else if (dir === 'right' && idx < state.selectedIds.length - 1) {
+            [state.selectedIds[idx + 1], state.selectedIds[idx]] = [state.selectedIds[idx], state.selectedIds[idx + 1]];
+          }
+          renderPhotoTray();
+        });
+      });
+    }
+
+    /* =========================================================
+       8. 2단계 네컷 합성 캔버스 (16종 프레임 · 캐릭터 일러스트 · 필터 · 스티커 · 손글씨)
+       ========================================================= */
+    function getCanvasDims() {
+      return state.layout === '1x4' ? { W: 640, H: 1860 } : { W: 1180, H: 1460 };
+    }
+
+    function getPhotoSlots(W, H) {
+      if (state.layout === '1x4') {
+        const pad = 42, gap = 24, slotW = W - pad * 2, slotH = Math.round(slotW * 0.67);
+        return [0, 1, 2, 3].map(i => ({ x: pad, y: 120 + i * (slotH + gap), w: slotW, h: slotH }));
+      } else {
+        const pad = 52, gap = 28, slotW = (W - pad * 2 - gap) / 2, slotH = Math.round(slotW * 0.92);
+        return [
+          { x: pad, y: 145, w: slotW, h: slotH },
+          { x: pad + slotW + gap, y: 145, w: slotW, h: slotH },
+          { x: pad, y: 145 + slotH + gap, w: slotW, h: slotH },
+          { x: pad + slotW + gap, y: 145 + slotH + gap, w: slotW, h: slotH }
+        ];
+      }
+    }
+
+    function drawFrameBackgroundPattern(ctx, frame, W, H) {
+      ctx.save();
+      if (frame.id === 'spring') {
+        for (let i = 0; i < 24; i++) {
+          const px = ((i * 197 + 45) % (W - 40)) + 20;
+          const py = ((i * 263 + 30) % (H - 40)) + 20;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate((i * 0.7) % Math.PI);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(244, 114, 182, 0.35)' : 'rgba(255, 255, 255, 0.72)';
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (frame.id === 'summer') {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 6;
+        for (let wy = 70; wy < H; wy += 160) {
+          ctx.beginPath();
+          for (let wx = 0; wx <= W; wx += 40) {
+            const yy = wy + Math.sin(wx * 0.04) * 14;
+            if (wx === 0) ctx.moveTo(wx, yy); else ctx.lineTo(wx, yy);
+          }
+          ctx.stroke();
+        }
+        for (let i = 0; i < 16; i++) {
+          ctx.beginPath();
+          ctx.arc(((i * 149) % (W - 60)) + 30, ((i * 239) % (H - 60)) + 30, 8 + (i % 4) * 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+        }
+      } else if (frame.id === 'autumn') {
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.1)';
+        ctx.lineWidth = 18;
+        for (let x = 30; x < W; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 30; y < H; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      } else if (frame.id === 'winter') {
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 173 + 35) % (W - 40)) + 20;
+          const sy = ((i * 227 + 40) % (H - 40)) + 20;
+          const r = 7 + (i % 3) * 4;
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+          ctx.lineWidth = 2.5;
+          for (let k = 0; k < 3; k++) {
+            const a = (k * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(sx - Math.cos(a) * r, sy - Math.sin(a) * r);
+            ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+            ctx.stroke();
+          }
+        }
+      } else if (frame.id === 'pokemon1' || frame.id === 'pokemon2' || frame.id === 'pokemon3') {
+        const stripeCol = frame.id === 'pokemon1' ? 'rgba(250, 204, 21, 0.35)' : frame.id === 'pokemon2' ? 'rgba(196, 181, 253, 0.3)' : 'rgba(94, 234, 212, 0.28)';
+        ctx.strokeStyle = stripeCol;
+        ctx.lineWidth = 24;
+        for (let d = -H; d < W + H; d += 96) {
+          ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + H, H); ctx.stroke();
+        }
+      } else if (frame.id === 'ghibli') {
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          ctx.arc(((i * 181 + 30) % (W - 40)) + 20, ((i * 241 + 30) % (H - 40)) + 20, 20 + (i % 3) * 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'; ctx.fill();
+        }
+      } else if (frame.id === 'chiikawa') {
+        for (let i = 0; i < 20; i++) {
+          ctx.beginPath();
+          ctx.arc(((i * 163 + 25) % (W - 40)) + 20, ((i * 211 + 25) % (H - 40)) + 20, 14 + (i % 3) * 8, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(251, 207, 232, 0.45)'; ctx.fill();
+        }
+      } else if (frame.id === 'film') {
+        ctx.fillStyle = '#E5E7EB';
+        const holeH = 26, holeW = 16;
+        for (let hy = 30; hy < H - 30; hy += 54) {
+          drawRoundRect(ctx, 12, hy, holeW, holeH, 4); ctx.fill();
+          drawRoundRect(ctx, W - 28, hy, holeW, holeH, 4); ctx.fill();
+        }
+      } else if (frame.id === 'gingham') {
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.14)';
+        for (let x = 0; x < W; x += 64) ctx.fillRect(x, 0, 32, H);
+        for (let y = 0; y < H; y += 64) ctx.fillRect(0, y, W, 32);
+      } else if (frame.id === 'birthday') {
+        const flagCols = ['#FB7185', '#FACC15', '#38BDF8', '#34D399', '#A855F7'];
+        for (let i = 0; i < Math.ceil(W / 60); i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 60, 0); ctx.lineTo(i * 60 + 60, 0); ctx.lineTo(i * 60 + 30, 46);
+          ctx.closePath();
+          ctx.fillStyle = flagCols[i % flagCols.length]; ctx.fill();
+        }
+      } else if (frame.id === 'hanbok') {
+        const obang = ['#DC2626', '#2563EB', '#FACC15', '#FFFFFF', '#1E293B'];
+        obang.forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(28 + i * 24, 24, 20, 12);
+          ctx.fillRect(W - 48 - i * 24, 24, 20, 12);
+        });
+      } else if (frame.id === 'y2k') {
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.18)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+
+    function drawFrameCharacterDecor(ctx, frame, W, H, slots) {
+      ctx.save();
+      const ink = '#3D2B1F';
+
+      function drawBadgeBackdrop(x, y, s, badgeColor) {
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(s, s);
+        ctx.beginPath(); ctx.arc(-4, -4, 34, 0, Math.PI * 2);
+        ctx.fillStyle = badgeColor; ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(-32, -26, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(30, -24, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-28, 28, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        [[30, 22], [-34, 6]].forEach(([sx, sy]) => {
+          ctx.beginPath(); ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 5, sy);
+          ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy + 5); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawPokeBallIcon(x, y, s, badge) {
+        drawBadgeBackdrop(x, y, s, badge || '#CCFBF1');
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(s, s);
+        ctx.beginPath(); ctx.arc(0, 0, 26, Math.PI, Math.PI * 2);
+        ctx.fillStyle = '#EF4444'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPikachuIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#FEF08A');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.8; ctx.lineJoin = 'round';
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 12, -14); ctx.lineTo(dir * 30, -34); ctx.lineTo(dir * 22, -6);
+          ctx.closePath(); ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(dir * 22, -24); ctx.lineTo(dir * 30, -34); ctx.lineTo(dir * 26, -18);
+          ctx.closePath(); ctx.fillStyle = ink; ctx.fill();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 2, 24, 21, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+        [-15, 15].forEach(bx => { ctx.beginPath(); ctx.arc(bx, 9, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#EF4444'; ctx.fill(); });
+        [-9, 9].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -1, 3.8, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 1.2, -2.2, 1.3, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.moveTo(-6, 6); ctx.quadraticCurveTo(-3, 10, 0, 6); ctx.quadraticCurveTo(3, 10, 6, 6);
+        ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCharmanderIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#FED7AA');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.arc(0, 4, 23, 0, Math.PI * 2);
+        ctx.fillStyle = '#FB923C'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4, -18); ctx.quadraticCurveTo(-12, -36, 0, -40); ctx.quadraticCurveTo(10, -32, 4, -18);
+        ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+        [-9, 9].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, 0, 3.8, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 1, -1.2, 1.3, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(0, 9, 7, 0.1 * Math.PI, 0.9 * Math.PI); ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBulbasaurIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#BBF7D0');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.moveTo(-18, -6); ctx.quadraticCurveTo(0, -36, 18, -6); ctx.closePath();
+        ctx.fillStyle = '#22C55E'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 6, 24, 19, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#4ADE80'; ctx.fill(); ctx.stroke();
+        [-10, 10].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, 4, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#DC2626'; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 1.2, 2.8, 1.4, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.moveTo(-7, 13); ctx.quadraticCurveTo(0, 17, 7, 13); ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDittoIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#E9D5FF');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.8; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, 18); ctx.quadraticCurveTo(-28, 2, -18, -14); ctx.quadraticCurveTo(-8, -24, 0, -16);
+        ctx.quadraticCurveTo(10, -26, 20, -12); ctx.quadraticCurveTo(28, 4, 22, 18);
+        ctx.quadraticCurveTo(0, 24, -22, 18); ctx.closePath();
+        ctx.fillStyle = '#C084FC'; ctx.fill(); ctx.stroke();
+        [-8, 8].forEach(ex => { ctx.beginPath(); ctx.arc(ex, -2, 2.4, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); });
+        ctx.beginPath(); ctx.moveTo(-10, 4); ctx.quadraticCurveTo(0, 8, 10, 4); ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSnorlaxIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#BAE6FD');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        [-1, 1].forEach(dir => {
+          ctx.beginPath(); ctx.moveTo(dir * 10, -14); ctx.lineTo(dir * 22, -28); ctx.lineTo(dir * 24, -8); ctx.closePath();
+          ctx.fillStyle = '#1D4ED8'; ctx.fill(); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 2, 26, 22, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#1D4ED8'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 7, 20, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FDE6C4'; ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-13, 3); ctx.quadraticCurveTo(-8, 0, -3, 3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(3, 3); ctx.quadraticCurveTo(8, 0, 13, 3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, 12); ctx.quadraticCurveTo(0, 15, 8, 12); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawEeveeIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#FDE68A');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        [-1, 1].forEach(dir => {
+          ctx.beginPath(); ctx.ellipse(dir * 14, -22, 7, 18, dir * 0.25, 0, Math.PI * 2);
+          ctx.fillStyle = '#B47B46'; ctx.fill(); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 4, 22, 19, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#C88D55'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 18, 18, 8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.stroke();
+        [-8, 8].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, 2, 3.6, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 1, 0.8, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(0, 7, 2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMarillIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#DBEAFE');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        [-18, 18].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -14, 11, 0, Math.PI * 2); ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, -14, 6, 0, Math.PI * 2); ctx.fillStyle = '#F472B6'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(0, 4, 22, 0, Math.PI * 2); ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 14, 16, 10, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        [-8, 8].forEach(ex => { ctx.beginPath(); ctx.arc(ex, -1, 3.2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); });
+        ctx.restore();
+      }
+
+      function drawPsyduckIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#FEF08A');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        [-6, 0, 6].forEach(dx => { ctx.beginPath(); ctx.moveTo(dx, -20); ctx.lineTo(dx * 1.4, -32); ctx.stroke(); });
+        ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fillStyle = '#FDE047'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 14, 16, 11, 0, 0, Math.PI * 2); ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.stroke();
+        [-9, 9].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -3, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, -3, 2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawMeowthIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#FEF3C7');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.5;
+        [-1, 1].forEach(dir => {
+          ctx.beginPath(); ctx.moveTo(dir * 10, -14); ctx.lineTo(dir * 24, -28); ctx.lineTo(dir * 22, -4); ctx.closePath();
+          ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 4, 24, 19, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFBEB'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -12, 6, 9, 0, 0, Math.PI * 2); ctx.fillStyle = '#FACC15'; ctx.fill(); ctx.stroke();
+        [-10, 10].forEach(ex => { ctx.beginPath(); ctx.arc(ex, 3, 3.2, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); });
+        ctx.beginPath(); ctx.arc(0, 10, 6, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWailmerIcon(x, y, s) {
+        drawBadgeBackdrop(x, y, s, '#BAE6FD');
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = ink; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.ellipse(0, 2, 26, 20, 0, 0, Math.PI * 2); ctx.fillStyle = '#38BDF8'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 11, 22, 10, 0, 0, Math.PI); ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.stroke();
+        [-12, 12].forEach(ex => { ctx.beginPath(); ctx.arc(ex, -2, 3, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); });
+        ctx.restore();
+      }
+
+      // 지브리 숲속 친구들 (큰 토토로, 파랑 토토로, 꼬마 토토로, 검댕먼지)
+      function drawBigTotoro(x, y, s) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 3;
+        [-18, 18].forEach(ex => {
+          ctx.beginPath(); ctx.ellipse(ex, -42, 7, 18, ex < 0 ? -0.1 : 0.1, 0, Math.PI * 2);
+          ctx.fillStyle = '#78716C'; ctx.fill(); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 4, 42, 46, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#78716C'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 16, 30, 30, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#F5F5DC'; ctx.fill();
+        ctx.strokeStyle = '#57534E'; ctx.lineWidth = 3;
+        [[-14, 4], [0, 2], [14, 4], [-18, 16], [-6, 15], [6, 15], [18, 16]].forEach(([vx, vy]) => {
+          ctx.beginPath(); ctx.moveTo(vx - 5, vy + 3); ctx.lineTo(vx, vy - 2); ctx.lineTo(vx + 5, vy + 3); ctx.stroke();
+        });
+        [-14, 14].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -16, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, -16, 2.8, 0, Math.PI * 2); ctx.fillStyle = '#18181B'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.ellipse(0, -14, 5, 3, 0, 0, Math.PI * 2); ctx.fillStyle = '#27272A'; ctx.fill();
+        [-1, 1].forEach(dir => {
+          [-14, -8, -2].forEach(wy => {
+            ctx.beginPath(); ctx.moveTo(dir * 22, wy); ctx.lineTo(dir * 48, wy + (wy + 8) * 0.3); ctx.stroke();
+          });
+        });
+        ctx.restore();
+      }
+
+      function drawSmallTotoro(x, y, s, color) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 2.6;
+        [-10, 10].forEach(ex => {
+          ctx.beginPath(); ctx.ellipse(ex, -24, 4.5, 11, 0, 0, Math.PI * 2);
+          ctx.fillStyle = color; ctx.fill(); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.ellipse(0, 2, 22, 24, 0, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill(); ctx.stroke();
+        if (color !== '#FFFFFF') {
+          ctx.beginPath(); ctx.ellipse(0, 9, 14, 14, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#F8FAFC'; ctx.fill();
+        }
+        [-8, 8].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -6, 3.8, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, -6, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#18181B'; ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawSootSprite(x, y, s) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.beginPath();
+        for (let i = 0; i < 20; i++) {
+          const a = (i * Math.PI * 2) / 20;
+          const r = i % 2 === 0 ? 18 : 13;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fillStyle = '#18181B'; ctx.fill();
+        [-5, 5].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -1, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex, -1, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#18181B'; ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawChiikawaFriend(x, y, s, kind) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        const lineCol = '#292524';
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (kind === 'usagi') {
+          [-12, 12].forEach(ex => {
+            ctx.beginPath(); ctx.ellipse(ex, -36, 7, 19, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(ex, -35, 3.5, 11, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#FBCFE8'; ctx.fill();
+          });
+        } else if (kind === 'hachiware') {
+          [-1, 1].forEach(dir => {
+            ctx.beginPath(); ctx.moveTo(dir * 10, -22); ctx.lineTo(dir * 26, -38); ctx.lineTo(dir * 28, -14); ctx.closePath();
+            ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.stroke();
+          });
+        } else {
+          [-20, 20].forEach(ex => {
+            ctx.beginPath(); ctx.arc(ex, -24, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+          });
+        }
+        ctx.beginPath(); ctx.ellipse(0, 2, 32, 29, 0, 0, Math.PI * 2);
+        ctx.fillStyle = kind === 'usagi' ? '#FEF3C7' : '#FFFFFF'; ctx.fill(); ctx.stroke();
+        if (kind === 'hachiware') {
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(0, 2, 30, 27, 0, 0, Math.PI * 2); ctx.clip();
+          ctx.beginPath(); ctx.moveTo(-34, -30); ctx.lineTo(34, -30); ctx.lineTo(34, -10);
+          ctx.quadraticCurveTo(16, -2, 0, -14); ctx.quadraticCurveTo(-16, -2, -34, -10); ctx.closePath();
+          ctx.fillStyle = '#60A5FA'; ctx.fill();
+          ctx.restore();
+        }
+        [-18, 18].forEach(bx => {
+          ctx.beginPath(); ctx.ellipse(bx, 8, 8, 5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#FBCFE8'; ctx.fill();
+        });
+        [-10, 10].forEach(ex => {
+          ctx.beginPath(); ctx.arc(ex, -2, 3.8, 0, Math.PI * 2); ctx.fillStyle = lineCol; ctx.fill();
+          ctx.beginPath(); ctx.arc(ex - 1, -3.2, 1.3, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        });
+        ctx.beginPath(); ctx.moveTo(-6, 6); ctx.quadraticCurveTo(-3, 10, 0, 6); ctx.quadraticCurveTo(3, 10, 6, 6);
+        ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.restore();
+      }
+
+      if (frame.id === 'pokemon1') {
+        drawPikachuIcon(slots[0].x + slots[0].w - 18, slots[0].y + 18, 1.15);
+        drawCharmanderIcon(slots[1].x + 22, slots[1].y + slots[1].h - 14, 1.1);
+        drawBulbasaurIcon(slots[2].x + slots[2].w - 22, slots[2].y + slots[2].h - 14, 1.1);
+        drawPokeBallIcon(slots[3].x + 22, slots[3].y + 20, 1.0, '#FEF08A');
+      } else if (frame.id === 'pokemon2') {
+        drawDittoIcon(slots[0].x + slots[0].w - 20, slots[0].y + 18, 1.15);
+        drawSnorlaxIcon(slots[1].x + 22, slots[1].y + slots[1].h - 14, 1.1);
+        drawEeveeIcon(slots[2].x + slots[2].w - 22, slots[2].y + slots[2].h - 14, 1.1);
+        drawMarillIcon(slots[3].x + 24, slots[3].y + 18, 1.05);
+      } else if (frame.id === 'pokemon3') {
+        drawPsyduckIcon(slots[0].x + slots[0].w - 20, slots[0].y + 18, 1.15);
+        drawMeowthIcon(slots[1].x + 22, slots[1].y + slots[1].h - 14, 1.1);
+        drawWailmerIcon(slots[2].x + slots[2].w - 22, slots[2].y + slots[2].h - 14, 1.1);
+        drawPokeBallIcon(slots[3].x + 22, slots[3].y + 20, 1.0, '#CCFBF1');
+      } else if (frame.id === 'ghibli') {
+        drawBigTotoro(slots[0].x + slots[0].w - 28, slots[0].y + slots[0].h - 20, 0.95);
+        drawSmallTotoro(slots[1].x + 22, slots[1].y + 24, 1.0, '#3B82F6');
+        drawSmallTotoro(slots[2].x + slots[2].w - 22, slots[2].y + slots[2].h - 18, 1.0, '#FFFFFF');
+        drawSootSprite(slots[3].x + 24, slots[3].y + slots[3].h - 16, 1.1);
+        drawSootSprite(slots[3].x + 62, slots[3].y + slots[3].h - 8, 0.85);
+      } else if (frame.id === 'chiikawa') {
+        drawChiikawaFriend(slots[0].x + slots[0].w - 22, slots[0].y + 18, 1.0, 'chiikawa');
+        drawChiikawaFriend(slots[1].x + 24, slots[1].y + slots[1].h - 16, 1.0, 'hachiware');
+        drawChiikawaFriend(slots[2].x + slots[2].w - 22, slots[2].y + slots[2].h - 16, 1.0, 'usagi');
+        drawChiikawaFriend(W - 92, H - 72, 0.85, 'chiikawa');
+      } else if (frame.id === 'film') {
+        ctx.fillStyle = '#F59E0B';
+        ctx.font = '800 18px "Inter", monospace';
+        ctx.textAlign = 'left';
+        slots.forEach((s, i) => ctx.fillText(`0${i + 1}A`, s.x + 4, s.y - 6));
+      }
+      ctx.restore();
+    }
+
+    function renderDecorateCanvas(targetCanvas, showSelectionBox = true) {
+      const { W, H } = getCanvasDims();
+      targetCanvas.width = W;
+      targetCanvas.height = H;
+      const ctx = targetCanvas.getContext('2d');
+      const frame = FRAMES.find(f => f.id === state.frameId) || FRAMES[0];
+      const filter = FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
+      const font = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+
+      // 1) 프레임 배경 그라데이션 & 패턴
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, frame.bg1);
+      bg.addColorStop(1, frame.bg2);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      drawFrameBackgroundPattern(ctx, frame, W, H);
+
+      // 프레임 테두리
+      drawRoundRect(ctx, 14, 14, W - 28, H - 28, 28);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = frame.border;
+      ctx.stroke();
+
+      // 상단 타이틀
+      ctx.textAlign = 'center';
+      ctx.fillStyle = frame.textColor;
+      ctx.font = `900 ${state.layout === '1x4' ? 32 : 42}px ${font}`;
+      ctx.fillText(frame.name, W / 2, state.layout === '1x4' ? 76 : 92);
+
+      // 2) 4장의 사진 그리기 (필터 + 모서리 둥글기 적용)
+      const slots = getPhotoSlots(W, H);
+      const selectedPhotos = state.selectedIds.map(id => state.photos.find(p => p.id === id)).filter(Boolean);
+
+      slots.forEach((slot, idx) => {
+        ctx.save();
+        drawRoundRect(ctx, slot.x, slot.y, slot.w, slot.h, state.cornerRadius);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.clip();
+
+        const p = selectedPhotos[idx];
+        if (p && p.img) {
+          ctx.filter = filter.css;
+          const ir = p.img.width / p.img.height;
+          const sr = slot.w / slot.h;
+          let sx = 0, sy = 0, sw = p.img.width, sh = p.img.height;
+          if (ir > sr) { sw = p.img.height * sr; sx = (p.img.width - sw) / 2; }
+          else { sh = p.img.width / sr; sy = (p.img.height - sh) / 2; }
+          ctx.drawImage(p.img, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h);
+          ctx.filter = 'none';
+        }
+        ctx.restore();
+
+        drawRoundRect(ctx, slot.x, slot.y, slot.w, slot.h, state.cornerRadius);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = frame.id === 'film' ? '#3F3F46' : '#FFFFFF';
+        ctx.stroke();
+      });
+
+      // 3) 캐릭터 모서리 일러스트 장식
+      drawFrameCharacterDecor(ctx, frame, W, H, slots);
+
+      // 4) 손글씨 자유 그리기 레이어
+      state.strokes.forEach(st => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        st.points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 5) 터치 스티커 레이어
+      state.stickers.forEach((stk, idx) => {
+        ctx.save();
+        ctx.translate(stk.x, stk.y);
+        ctx.rotate((stk.rot * Math.PI) / 180);
+        ctx.font = `${stk.size}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stk.emoji, 0, 0);
+        if (showSelectionBox && idx === state.selectedStickerIdx) {
+          const half = stk.size * 0.62;
+          ctx.strokeStyle = '#FF9F1C';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(-half, -half, half * 2, half * 2);
+        }
+        ctx.restore();
+      });
+
+      // 6) 하단 학급명 · 추억 문구 · 날짜 도장
+      const footerY = H - (state.layout === '1x4' ? 140 : 128);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = frame.textColor;
+      ctx.font = `900 ${state.layout === '1x4' ? 30 : 38}px ${font}`;
+      ctx.fillText(state.frameMemo || '우리 반 소중한 추억 ✨', W / 2, footerY);
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+      const metaParts = [state.frameClassName, state.showDate ? dateStr : '', frame.sub].filter(Boolean);
+      ctx.font = `800 ${state.layout === '1x4' ? 20 : 24}px ${font}`;
+      ctx.globalAlpha = 0.8;
+      ctx.fillText(metaParts.join('  |  '), W / 2, footerY + 46);
+      ctx.globalAlpha = 1;
+    }
+
+    function refreshDecorate() {
+      const cv = document.getElementById('decorate-canvas');
+      if (!cv) return;
+      renderDecorateCanvas(cv, true);
+      const quickBar = document.getElementById('sticker-quick-bar');
+      if (state.selectedStickerIdx >= 0 && state.stickers[state.selectedStickerIdx]) {
+        quickBar.classList.remove('hidden');
+      } else {
+        quickBar.classList.add('hidden');
+      }
+      document.getElementById('layout-badge').textContent = state.layout === '1x4' ? '📏 1×4 길쭉 네컷' : '🖼️ 2×2 엽서 네컷';
+    }
+
+    /* =========================================================
+       9. 꾸미기 캔버스 터치/마우스 인터랙션 (스티커 드래그 & 손글씨)
+       ========================================================= */
+    function initCanvasInteraction() {
+      const cv = document.getElementById('decorate-canvas');
+      let draggingSticker = false;
+      let dragOffsetX = 0, dragOffsetY = 0;
+
+      function getCanvasPoint(e) {
+        const rect = cv.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * cv.width,
+          y: ((clientY - rect.top) / rect.height) * cv.height
+        };
+      }
+
+      function onStart(e) {
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        if (state.drawMode) {
+          state.activeStroke = { color: state.penColor, size: state.penSize, points: [pt] };
+          state.strokes.push(state.activeStroke);
+          refreshDecorate();
+          return;
+        }
+        for (let i = state.stickers.length - 1; i >= 0; i--) {
+          const stk = state.stickers[i];
+          const dist = Math.hypot(pt.x - stk.x, pt.y - stk.y);
+          if (dist <= stk.size * 0.65) {
+            state.selectedStickerIdx = i;
+            draggingSticker = true;
+            dragOffsetX = pt.x - stk.x;
+            dragOffsetY = pt.y - stk.y;
+            SoundFX.playClick();
+            refreshDecorate();
+            return;
+          }
+        }
+        state.selectedStickerIdx = -1;
+        refreshDecorate();
+      }
+
+      function onMove(e) {
+        if (!state.activeStroke && !draggingSticker) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        if (state.activeStroke) {
+          state.activeStroke.points.push(pt);
+          refreshDecorate();
+        } else if (draggingSticker && state.selectedStickerIdx >= 0) {
+          const stk = state.stickers[state.selectedStickerIdx];
+          stk.x = pt.x - dragOffsetX;
+          stk.y = pt.y - dragOffsetY;
+          refreshDecorate();
+        }
+      }
+
+      function onEnd() {
+        state.activeStroke = null;
+        draggingSticker = false;
+      }
+
+      cv.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      cv.addEventListener('touchstart', onStart, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    /* =========================================================
+       10. 단계 전환 & UI 컨트롤 초기화
+       ========================================================= */
+    function goToStep(stepNum) {
+      if (stepNum >= 2 && state.selectedIds.length !== 4) {
+        showToast('🎞️ 먼저 사진 4장을 골라 주세요!');
+        return;
+      }
+      state.step = stepNum;
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`step-${n}`).classList.toggle('hidden', n !== stepNum);
+      });
+      document.querySelectorAll('.step-nav-btn').forEach(btn => {
+        const active = Number(btn.dataset.stepNav) === stepNum;
+        btn.className = active
+          ? 'step-nav-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-black transition flex items-center justify-center gap-1 whitespace-nowrap bg-sky-500 text-white shadow-sm'
+          : 'step-nav-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-black transition flex items-center justify-center gap-1 whitespace-nowrap text-slate-600 hover:bg-sky-50';
+      });
+
+      if (stepNum === 2) {
+        stopCamera();
+        refreshDecorate();
+      } else if (stepNum === 3) {
+        stopCamera();
+        const exportCanvas = document.createElement('canvas');
+        renderDecorateCanvas(exportCanvas, false);
+        state.finalDataUrl = exportCanvas.toDataURL('image/png');
+        document.getElementById('final-result-img').src = state.finalDataUrl;
+
+        const hintTag = document.getElementById('print-hint-tag');
+        hintTag.textContent = state.layout === '1x4' ? '2줄 모아 인쇄' : '크게 1장 인쇄';
+
+        const padletBtn = document.getElementById('btn-open-padlet');
+        if (teacherCfg.padletUrl && teacherCfg.padletUrl.trim()) padletBtn.classList.remove('hidden');
+        else padletBtn.classList.add('hidden');
+
+        SoundFX.playFanfare();
+        launchConfetti();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildShuffledPoses(count) {
+      const indices = POSE_MISSIONS.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices.slice(0, count);
+    }
+
+    function updatePoseMissionUI(cutNum = 1) {
+      const bar = document.getElementById('pose-mission-bar');
+      const txt = document.getElementById('pose-mission-text');
+      if (!state.usePoseMission) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        txt.textContent = `${cutNum}컷: ${POSE_MISSIONS[state.currentPoseIdx]}`;
+      }
+    }
+
+    function updateDrawModeUI() {
+      const btn = document.getElementById('btn-toggle-draw');
+      const hint = document.getElementById('canvas-mode-hint');
+      if (state.drawMode) {
+        btn.textContent = 'ON (그리는 중)';
+        btn.className = 'px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs sm:text-sm font-black shadow-sm';
+        hint.textContent = '🖍️ 사진 위를 손가락으로 문질러 자유롭게 그려 보세요!';
+      } else {
+        btn.textContent = 'OFF (스티커 이동)';
+        btn.className = 'px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs sm:text-sm font-black';
+        hint.textContent = '👆 스티커를 드래그해서 위치를 옮겨 보세요!';
+      }
+    }
+
+    function renderFrameGrid() {
+      const frameGrid = document.getElementById('frame-grid');
+      const filtered = FRAMES.filter(f => state.frameCat === 'all' || f.cat === state.frameCat);
+      frameGrid.innerHTML = filtered.map(f => {
+        const active = state.frameId === f.id;
+        return `
+          <button type="button" data-frame="${f.id}" class="frame-opt py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-black transition flex items-center justify-center gap-1 ${active ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'}"
+                  style="background: linear-gradient(135deg, ${f.bg1}, ${f.bg2}); color: ${f.textColor};">
+            ${f.name}
+          </button>
+        `;
+      }).join('');
+
+      frameGrid.querySelectorAll('.frame-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.frameId = b.dataset.frame;
+          renderFrameGrid();
+          refreshDecorate();
+        });
+      });
+    }
+
+    function initControls() {
+      document.getElementById('owl-guide-avatar').innerHTML = OWL_SVG;
+      document.getElementById('header-class-badge').textContent = teacherCfg.className;
+      document.getElementById('inp-frame-class').value = state.frameClassName;
+      document.getElementById('inp-frame-memo').value = state.frameMemo;
+
+      // 상단 3단계 네비게이션
+      document.querySelectorAll('.step-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          goToStep(Number(btn.dataset.stepNav));
+        });
+      });
+      document.getElementById('btn-brand-home').addEventListener('click', () => { SoundFX.playClick(); goToStep(1); });
+
+      // 카메라 / 앨범 탭 전환
+      const tabCam = document.getElementById('tab-camera');
+      const tabUp = document.getElementById('tab-upload');
+      tabCam.addEventListener('click', () => {
+        SoundFX.playClick();
+        state.inputMode = 'camera';
+        document.getElementById('camera-panel').classList.remove('hidden');
+        document.getElementById('upload-panel').classList.add('hidden');
+        tabCam.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-amber-400 text-white shadow-sm transition';
+        tabUp.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-800 transition';
+      });
+      tabUp.addEventListener('click', () => {
+        SoundFX.playClick();
+        state.inputMode = 'upload';
+        stopCamera();
+        document.getElementById('camera-panel').classList.add('hidden');
+        document.getElementById('upload-panel').classList.remove('hidden');
+        tabUp.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-sky-500 text-white shadow-sm transition';
+        tabCam.className = 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-800 transition';
+      });
+
+      // 카메라 & 샘플 버튼
+      document.getElementById('btn-start-cam').addEventListener('click', () => { SoundFX.playClick(); startCamera(); });
+      document.getElementById('btn-sample-photos').addEventListener('click', generateSamplePhotos);
+      document.getElementById('btn-sample-side').addEventListener('click', generateSamplePhotos);
+      document.getElementById('btn-sample-upload').addEventListener('click', generateSamplePhotos);
+
+      document.getElementById('btn-flip-cam').addEventListener('click', () => {
+        SoundFX.playClick();
+        state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+        state.mirror = (state.facingMode === 'user');
+        if (state.stream) startCamera();
+        else updateMirrorUI();
+      });
+      document.getElementById('btn-mirror-cam').addEventListener('click', () => {
+        SoundFX.playClick();
+        state.mirror = !state.mirror;
+        updateMirrorUI();
+      });
+      document.getElementById('btn-snap-one').addEventListener('click', () => captureOneFrame());
+      document.getElementById('btn-auto-shoot').addEventListener('click', runAutoShoot);
+
+      // 앨범 파일 업로드
+      document.getElementById('file-upload-input').addEventListener('change', (e) => {
+        const files = [...e.target.files].slice(0, 6);
+        if (!files.length) return;
+        SoundFX.playStep();
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = ev => addPhotoToTray(ev.target.result);
+          reader.readAsDataURL(file);
+        });
+        e.target.value = '';
+        showToast(`🖼️ 사진 ${files.length}장을 보관함에 담았어요!`);
+      });
+
+      // 타이머 옵션
+      function renderTimerBtns() {
+        document.querySelectorAll('.timer-opt').forEach(b => {
+          const active = Number(b.dataset.timer) === state.timerSec;
+          b.className = active
+            ? 'timer-opt py-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-xs sm:text-sm font-black'
+            : 'timer-opt py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-black hover:bg-slate-50';
+        });
+      }
+      document.querySelectorAll('.timer-opt').forEach(b => {
+        b.addEventListener('click', () => { SoundFX.playClick(); state.timerSec = Number(b.dataset.timer); renderTimerBtns(); });
+      });
+      renderTimerBtns();
+
+      // 촬영 장수 옵션
+      function renderShotModeBtns() {
+        document.querySelectorAll('.shot-mode-opt').forEach(b => {
+          const active = Number(b.dataset.shotMode) === state.shotMode;
+          b.className = active
+            ? 'shot-mode-opt py-2.5 px-2 rounded-xl border-2 border-sky-400 bg-sky-50 text-sky-900 text-xs sm:text-sm font-black'
+            : 'shot-mode-opt py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-black hover:bg-slate-50';
+        });
+      }
+      document.querySelectorAll('.shot-mode-opt').forEach(b => {
+        b.addEventListener('click', () => { SoundFX.playClick(); state.shotMode = Number(b.dataset.shotMode); renderShotModeBtns(); });
+      });
+      renderShotModeBtns();
+
+      // 포즈 미션 토글 및 바꾸기
+      document.getElementById('chk-pose-mission').addEventListener('change', (e) => {
+        SoundFX.playClick();
+        state.usePoseMission = e.target.checked;
+        updatePoseMissionUI(1);
+      });
+      document.getElementById('btn-reroll-pose').addEventListener('click', () => {
+        SoundFX.playClick();
+        let nextIdx = state.currentPoseIdx;
+        while (nextIdx === state.currentPoseIdx) nextIdx = Math.floor(Math.random() * POSE_MISSIONS.length);
+        state.currentPoseIdx = nextIdx;
+        updatePoseMissionUI(Math.min(state.photos.length + 1, state.shotMode));
+      });
+      updatePoseMissionUI(1);
+
+      // AR 소품 카테고리 탭 & 미세 조절
+      document.querySelectorAll('.ar-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.arCat = btn.dataset.arCat;
+          document.querySelectorAll('.ar-cat-btn').forEach(b => {
+            const act = b.dataset.arCat === state.arCat;
+            b.className = act ? 'ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white' : 'ar-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600';
+          });
+          renderARPropButtons();
+        });
+      });
+      document.getElementById('btn-ar-up').addEventListener('click', () => { SoundFX.playClick(); state.arOffsetY = Math.max(-140, state.arOffsetY - 12); });
+      document.getElementById('btn-ar-down').addEventListener('click', () => { SoundFX.playClick(); state.arOffsetY = Math.min(140, state.arOffsetY + 12); });
+      document.getElementById('btn-ar-small').addEventListener('click', () => { SoundFX.playClick(); state.arScale = Math.max(0.55, +(state.arScale - 0.1).toFixed(2)); });
+      document.getElementById('btn-ar-big').addEventListener('click', () => { SoundFX.playClick(); state.arScale = Math.min(1.65, +(state.arScale + 0.1).toFixed(2)); });
+      document.getElementById('btn-ar-reset').addEventListener('click', () => { SoundFX.playClick(); state.arOffsetY = 0; state.arScale = 1; });
+      renderARPropButtons();
+      updateARAdjustBar();
+
+      // 보관함 컨트롤
+      document.getElementById('btn-clear-photos').addEventListener('click', () => {
+        SoundFX.playClick();
+        state.photos = [];
+        state.selectedIds = [];
+        renderPhotoTray();
+      });
+      document.getElementById('btn-go-step2').addEventListener('click', () => { SoundFX.playClick(); goToStep(2); });
+
+      // 2단계 서브 탭
+      function setDecoTab(tabName) {
+        document.querySelectorAll('.deco-pane').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`deco-pane-${tabName}`).classList.remove('hidden');
+        document.querySelectorAll('.deco-tab-btn').forEach(b => {
+          const active = b.dataset.decoTab === tabName;
+          b.className = active
+            ? 'deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap bg-amber-400 text-white shadow-sm'
+            : 'deco-tab-btn py-2 px-0.5 rounded-xl text-[11px] sm:text-sm font-black transition whitespace-nowrap text-slate-600 hover:bg-white';
+        });
+        state.drawMode = (tabName === 'draw');
+        updateDrawModeUI();
+      }
+      document.querySelectorAll('.deco-tab-btn').forEach(b => {
+        b.addEventListener('click', () => { SoundFX.playClick(); setDecoTab(b.dataset.decoTab); });
+      });
+      setDecoTab('frame');
+
+      // 레이아웃 선택
+      function renderLayoutBtns() {
+        document.querySelectorAll('.layout-opt').forEach(b => {
+          const active = b.dataset.layout === state.layout;
+          b.className = active
+            ? 'layout-opt py-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-sm font-black'
+            : 'layout-opt py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-sm font-black';
+        });
+      }
+      document.querySelectorAll('.layout-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.layout = b.dataset.layout;
+          state.strokes = [];
+          renderLayoutBtns();
+          refreshDecorate();
+        });
+      });
+      renderLayoutBtns();
+
+      // 프레임 카테고리 탭 & 그리드
+      document.querySelectorAll('.frame-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.frameCat = btn.dataset.frameCat;
+          document.querySelectorAll('.frame-cat-btn').forEach(b => {
+            const act = b.dataset.frameCat === state.frameCat;
+            b.className = act ? 'frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white' : 'frame-cat-btn px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600';
+          });
+          renderFrameGrid();
+        });
+      });
+      renderFrameGrid();
+
+      // 모서리 둥글기
+      function renderRadiusBtns() {
+        document.querySelectorAll('.radius-opt').forEach(b => {
+          const active = Number(b.dataset.radius) === state.cornerRadius;
+          b.className = active
+            ? 'radius-opt py-2 rounded-xl border-2 border-sky-400 bg-sky-50 text-sky-900 text-xs sm:text-sm font-black'
+            : 'radius-opt py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-black';
+        });
+      }
+      document.querySelectorAll('.radius-opt').forEach(b => {
+        b.addEventListener('click', () => { SoundFX.playClick(); state.cornerRadius = Number(b.dataset.radius); renderRadiusBtns(); refreshDecorate(); });
+      });
+      renderRadiusBtns();
+
+      // 필터 그리드
+      const filterGrid = document.getElementById('filter-grid');
+      function renderFilters() {
+        filterGrid.innerHTML = FILTERS.map(f => {
+          const active = state.filterId === f.id;
+          return `
+            <button type="button" data-filter="${f.id}" class="py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-black transition ${active ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
+              ${f.emoji} ${f.name}
+            </button>
+          `;
+        }).join('');
+        filterGrid.querySelectorAll('[data-filter]').forEach(b => {
+          b.addEventListener('click', () => { SoundFX.playClick(); state.filterId = b.dataset.filter; renderFilters(); refreshDecorate(); });
+        });
+      }
+      renderFilters();
+
+      // 스티커 팔레트 & 빠른 조절
+      const stkPal = document.getElementById('sticker-palette');
+      stkPal.innerHTML = STICKER_LIST.map(em => `
+        <button type="button" data-add-stk="${em}" class="py-2 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 text-2xl transition active:scale-90">${em}</button>
+      `).join('');
+      stkPal.querySelectorAll('[data-add-stk]').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          const { W, H } = getCanvasDims();
+          state.stickers.push({
+            emoji: b.dataset.addStk,
+            x: W / 2 + (Math.random() - 0.5) * 140,
+            y: H / 2 + (Math.random() - 0.5) * 200,
+            size: 86,
+            rot: 0
+          });
+          state.selectedStickerIdx = state.stickers.length - 1;
+          state.drawMode = false;
+          updateDrawModeUI();
+          refreshDecorate();
+        });
+      });
+
+      document.getElementById('btn-clear-stickers').addEventListener('click', () => { SoundFX.playClick(); state.stickers = []; state.selectedStickerIdx = -1; refreshDecorate(); });
+      document.getElementById('btn-stk-smaller').addEventListener('click', () => {
+        if (state.selectedStickerIdx < 0) return;
+        SoundFX.playClick();
+        state.stickers[state.selectedStickerIdx].size = Math.max(40, state.stickers[state.selectedStickerIdx].size - 14);
+        refreshDecorate();
+      });
+      document.getElementById('btn-stk-bigger').addEventListener('click', () => {
+        if (state.selectedStickerIdx < 0) return;
+        SoundFX.playClick();
+        state.stickers[state.selectedStickerIdx].size = Math.min(180, state.stickers[state.selectedStickerIdx].size + 14);
+        refreshDecorate();
+      });
+      document.getElementById('btn-stk-rotate').addEventListener('click', () => {
+        if (state.selectedStickerIdx < 0) return;
+        SoundFX.playClick();
+        state.stickers[state.selectedStickerIdx].rot = (state.stickers[state.selectedStickerIdx].rot + 20) % 360;
+        refreshDecorate();
+      });
+      document.getElementById('btn-stk-del').addEventListener('click', () => {
+        if (state.selectedStickerIdx < 0) return;
+        SoundFX.playClick();
+        state.stickers.splice(state.selectedStickerIdx, 1);
+        state.selectedStickerIdx = -1;
+        refreshDecorate();
+      });
+
+      // 손글씨 펜 도구
+      document.getElementById('btn-toggle-draw').addEventListener('click', () => {
+        SoundFX.playClick();
+        state.drawMode = !state.drawMode;
+        updateDrawModeUI();
+      });
+      const penGrid = document.getElementById('pen-color-grid');
+      function renderPenColors() {
+        penGrid.innerHTML = PEN_COLORS.map(c => `
+          <button type="button" data-pen-col="${c.id}" title="${c.name}" class="w-9 h-9 rounded-full border-4 transition ${state.penColor === c.id ? 'border-slate-900 scale-110' : 'border-slate-200'}" style="background:${c.id};"></button>
+        `).join('');
+        penGrid.querySelectorAll('[data-pen-col]').forEach(b => {
+          b.addEventListener('click', () => { SoundFX.playClick(); state.penColor = b.dataset.penCol; renderPenColors(); });
+        });
+      }
+      renderPenColors();
+
+      function renderPenSizes() {
+        document.querySelectorAll('.pen-size-opt').forEach(b => {
+          const active = Number(b.dataset.penSize) === state.penSize;
+          b.className = active
+            ? 'pen-size-opt py-2 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-xs font-black'
+            : 'pen-size-opt py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-black';
+        });
+      }
+      document.querySelectorAll('.pen-size-opt').forEach(b => {
+        b.addEventListener('click', () => { SoundFX.playClick(); state.penSize = Number(b.dataset.penSize); renderPenSizes(); });
+      });
+      renderPenSizes();
+
+      document.getElementById('btn-undo-draw').addEventListener('click', () => { SoundFX.playClick(); state.strokes.pop(); refreshDecorate(); });
+      document.getElementById('btn-clear-draw').addEventListener('click', () => { SoundFX.playClick(); state.strokes = []; refreshDecorate(); });
+
+      // 문구 & 날짜
+      document.getElementById('inp-frame-class').addEventListener('input', (e) => { state.frameClassName = e.target.value; refreshDecorate(); });
+      document.getElementById('inp-frame-memo').addEventListener('input', (e) => { state.frameMemo = e.target.value; refreshDecorate(); });
+      document.querySelectorAll('.quick-memo-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.frameMemo = b.dataset.quickMemo;
+          document.getElementById('inp-frame-memo').value = state.frameMemo;
+          refreshDecorate();
+        });
+      });
+      document.getElementById('chk-show-date').addEventListener('change', (e) => { SoundFX.playClick(); state.showDate = e.target.checked; refreshDecorate(); });
+
+      // 2단계 <-> 1단계 / 3단계 이동
+      document.getElementById('btn-back-step1').addEventListener('click', () => { SoundFX.playClick(); goToStep(1); });
+      document.getElementById('btn-go-step3').addEventListener('click', () => { SoundFX.playClick(); goToStep(3); });
+
+      // 3단계 저장·인쇄·패들렛·재시작
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        if (!state.finalDataUrl) return;
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+        const a = document.createElement('a');
+        a.download = `우리반계절네컷_${dateStr}.png`;
+        a.href = state.finalDataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        SoundFX.playShutter();
+        showToast('📸 고화질 네컷 사진이 저장되었어요! 갤러리(다운로드)를 확인해 보세요!');
+      });
+
+      document.getElementById('btn-print-a4').addEventListener('click', () => {
+        if (!state.finalDataUrl) return;
+        SoundFX.playClick();
+        const sheet = document.getElementById('print-sheet');
+        if (state.layout === '1x4') {
+          sheet.innerHTML = `<div class="print-strip-pair"><img src="${state.finalDataUrl}" alt="인쇄용 네컷 1"><img src="${state.finalDataUrl}" alt="인쇄용 네컷 2"></div>`;
+        } else {
+          sheet.innerHTML = `<div class="print-single"><img src="${state.finalDataUrl}" alt="인쇄용 엽서 네컷"></div>`;
+        }
+        setTimeout(() => window.print(), 120);
+      });
+
+      document.getElementById('btn-open-padlet').addEventListener('click', () => {
+        SoundFX.playClick();
+        if (teacherCfg.padletUrl) window.open(teacherCfg.padletUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('btn-back-step2').addEventListener('click', () => { SoundFX.playClick(); goToStep(2); });
+      document.getElementById('btn-restart-all').addEventListener('click', () => {
+        SoundFX.playClick();
+        state.photos = [];
+        state.selectedIds = [];
+        state.stickers = [];
+        state.strokes = [];
+        state.selectedStickerIdx = -1;
+        renderPhotoTray();
+        goToStep(1);
+      });
+
+      // 헤더 버튼 (소리, 전체화면, 도움말, 선생님 설정)
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        SoundFX.muted = !SoundFX.muted;
+        document.getElementById('btn-sound').textContent = SoundFX.muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+        if (!SoundFX.muted) SoundFX.playClick();
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        SoundFX.playClick();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => showToast('💡 전체화면이 제한된 환경이에요.'));
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.getElementById('btn-help').addEventListener('click', () => {
+        SoundFX.playClick();
+        openModal('❓ 우리 반 계절 네컷 이용 방법', `
+          <div class="space-y-3 text-sm font-bold text-slate-700 leading-relaxed">
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+              <strong>1️⃣ 1단계 (찍기·고르기):</strong> 34종의 귀여운 AR 소품을 얼굴에 맞춰 보고 [연속 촬영 시작]을 눌러 4장 또는 6장을 찍어 보세요!
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+              <strong>2️⃣ 2단계 (프레임·꾸미기):</strong> 사계절·포켓몬·지브리·치이카와 등 16가지 프레임, 감성 필터, 터치 스티커, 손글씨로 나만의 네컷을 완성해요.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <strong>3️⃣ 3단계 (저장·인쇄):</strong> 고화질 PNG 사진으로 저장하거나, A4 종이에 2줄 모아 인쇄해서 교실 게시판에 전시해 보아요!
+            </div>
+          </div>
+        `);
+      });
+
+      document.getElementById('btn-teacher-cfg').addEventListener('click', () => {
+        SoundFX.playClick();
+        openModal('⚙️ 선생님 학급 설정', `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-black text-slate-500 mb-1">🏫 기본 학급 이름</label>
+              <input id="cfg-class-name" type="text" value="${teacherCfg.className}" maxlength="16" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-500 mb-1">🖼️ 우리 반 패들렛(전시관) 주소 (선택)</label>
+              <input id="cfg-padlet-url" type="text" value="${teacherCfg.padletUrl}" placeholder="https://padlet.com/..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm font-bold">
+              <p class="text-xs font-semibold text-slate-400 mt-1">주소를 넣으면 3단계 완성 화면에 [우리 반 전시관에 올리기] 버튼이 나타납니다.</p>
+            </div>
+            <button id="btn-save-cfg" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-black text-sm shadow">
+              💾 설정 저장하기
+            </button>
+          </div>
+        `);
+        document.getElementById('btn-save-cfg').addEventListener('click', () => {
+          SoundFX.playClick();
+          teacherCfg.className = document.getElementById('cfg-class-name').value.trim() || '3학년 우리 반';
+          teacherCfg.padletUrl = document.getElementById('cfg-padlet-url').value.trim();
+          state.frameClassName = teacherCfg.className;
+          saveTeacherCfg();
+          document.getElementById('header-class-badge').textContent = teacherCfg.className;
+          document.getElementById('inp-frame-class').value = teacherCfg.className;
+          closeModal();
+          showToast('💾 학급 설정을 저장했어요!');
+        });
+      });
+
+      document.getElementById('modal-close').addEventListener('click', () => { SoundFX.playClick(); closeModal(); });
+      document.getElementById('modal-wrap').addEventListener('click', (e) => { if (e.target.id === 'modal-wrap') closeModal(); });
+
+      initCanvasInteraction();
+      renderPhotoTray();
+      goToStep(1);
+    }
+
+    window.addEventListener('load', initControls);
+  </script>
+</body>
+</html>
