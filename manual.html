@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>선생님 사용 설명서</title>
+  <style>
+    /* =========================================================
+       1. 우리 반 배움 놀이터 공통 디자인 시스템 (따뜻한 파스텔 톤)
+       ========================================================= */
+    :root {
+      --bg-cream: #FFFBF0;
+      --bg-sky: #EBF7FF;
+      --primary: #FF9F1C;
+      --primary-dark: #E08200;
+      --primary-soft: #FFF4E0;
+      --secondary: #2EC4B6;
+      --secondary-dark: #1E9E92;
+      --secondary-soft: #E6FBF8;
+      --accent-blue: #4EA8DE;
+      --accent-rose: #FF6B6B;
+      --accent-rose-soft: #FFF1F2;
+      --accent-purple: #8B5CF6;
+      --accent-purple-soft: #F3EFFE;
+      --text-main: #222538;
+      --text-sub: #4F566B;
+      --card-bg: #FFFFFF;
+      --border-soft: #FFE4B5;
+      --border-gray: #E2E8F0;
+      --shadow-soft: 0 10px 28px rgba(34, 37, 56, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Nanum Gothic', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-sky) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      padding-bottom: 56px;
+      word-break: keep-all;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.18s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* =========================================================
+       2. 상단 헤더 & 모드 전환 바
+       ========================================================= */
+    .top-header {
+      width: 100%;
+      max-width: 1020px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      color: #9A4D00;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 50px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 2px solid var(--border-gray);
+      border-radius: 50px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 3px 8px rgba(34, 37, 56, 0.05);
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(255, 159, 28, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border-gray);
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--border-gray);
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-2px);
+      background: #FFF9EB;
+      border-color: var(--primary);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* =========================================================
+       3. 메인 컨테이너 & 공용 카드/버튼
+       ========================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stage-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 3px solid var(--border-soft);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .stage-card.sky-border {
+      border-color: #BAE6FD;
+    }
+
+    .stage-card.mint-border {
+      border-color: #99F6E4;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 50px;
+      padding: 13px 26px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #FFA933;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .secondary-btn {
+      background: var(--secondary);
+      color: #FFFFFF;
+      border-radius: 50px;
+      padding: 13px 24px;
+      font-size: 1.04rem;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--secondary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #35D0C1;
+    }
+
+    .purple-btn {
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      color: #FFFFFF;
+      border-radius: 50px;
+      padding: 13px 24px;
+      font-size: 1.04rem;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #4F46E5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .purple-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .outline-btn {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 2px solid #CBD5E1;
+      border-radius: 50px;
+      padding: 10px 18px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .outline-btn:hover:not(:disabled) {
+      background: #F8FAFC;
+      border-color: var(--primary);
+    }
+
+    .danger-btn {
+      background: #FFF1F2;
+      color: #BE123C;
+      border: 2px solid #FECDD3;
+      border-radius: 50px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .danger-btn:hover {
+      background: #FFE4E6;
+    }
+
+    .text-btn {
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .text-btn:hover {
+      background: #FFF4E0;
+      color: #9A4D00;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       4. 학생 모드: 히어로 & 7단계 진행률 바 & 노트북 카드
+       ========================================================= */
+    .hero-banner {
+      background: linear-gradient(135deg, #FFF3D1 0%, #E0F2FE 100%);
+      border: 3px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-text h1 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .hero-text h1 span {
+      color: var(--primary-dark);
+      background: linear-gradient(transparent 62%, #FFE08A 62%);
+      padding: 0 4px;
+    }
+
+    .hero-text p {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .hero-class-tag {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 2px solid #7DD3FC;
+      color: #0369A1;
+      font-size: 0.86rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 8px;
+    }
+
+    .owl-avatar {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(255, 159, 28, 0.22);
+      animation: owlFloat 3s ease-in-out infinite;
+    }
+
+    /* 7단계 진행률 세그먼트 */
+    .progress-bar-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+
+    .segments {
+      display: flex;
+      flex: 1;
+      min-width: 180px;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      height: 12px;
+      border-radius: 50px;
+      background: #E2E8F0;
+      padding: 0;
+    }
+
+    .seg-btn.filled {
+      background: #7DD3FC;
+    }
+
+    .seg-btn.current {
+      background: var(--primary);
+      transform: scaleY(1.25);
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .prompt-emoji-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--primary-soft);
+      border: 3px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      flex-shrink: 0;
+    }
+
+    .prompt-title {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .prompt-sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* 공책 줄무늬 입력 박스 */
+    .notebook-box {
+      background: #FFFDF8;
+      border: 3px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      transition: all 0.2s ease;
+    }
+
+    .notebook-box:focus-within {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(255, 159, 28, 0.14);
+    }
+
+    .notebook-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: vertical;
+      min-height: 120px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 36px;
+      color: var(--text-main);
+      background: repeating-linear-gradient(
+        transparent 0px,
+        transparent 35px,
+        #F1E6CC 35px,
+        #F1E6CC 36px
+      );
+    }
+
+    .notebook-textarea::placeholder {
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .hint-box {
+      background: #F0F9FF;
+      border: 2px dashed #7DD3FC;
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0369A1;
+      line-height: 1.55;
+      animation: fadeInUp 0.2s ease;
+    }
+
+    .hint-toggle-btn {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #FCD34D;
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint-toggle-btn:hover {
+      background: #FDE68A;
+    }
+
+    /* 말문 트기(문장 시작) 버튼 영역 */
+    .starter-wrap {
+      background: #FFF9EB;
+      border: 2px dashed #FCD34D;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .starter-label {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #9A4D00;
+    }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .starter-chip {
+      background: #FFFFFF;
+      border: 2px solid #FDE68A;
+      border-radius: 50px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #5C3D00;
+      box-shadow: 0 2px 0 #FDE68A;
+    }
+
+    .starter-chip:hover {
+      background: #FEF3C7;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* 닮은 동물·캐릭터 별명 선택 */
+    .animal-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .animal-chip {
+      padding: 8px 14px;
+      border-radius: 50px;
+      border: 2px solid var(--border-gray);
+      background: #FFFFFF;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .animal-chip:hover {
+      border-color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+
+    .animal-chip.picked {
+      background: var(--secondary);
+      border-color: var(--secondary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--secondary-dark);
+    }
+
+    /* 선생님께 보내기 대형 강조 버튼 */
+    .submit-hero-btn {
+      background: linear-gradient(135deg, #FF9F1C 0%, #FF6B6B 100%);
+      color: #FFFFFF;
+      border-radius: 50px;
+      padding: 16px 34px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      box-shadow: 0 6px 0 #D9480F, 0 10px 22px rgba(255, 107, 107, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .submit-hero-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .submit-hero-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #D9480F;
+    }
+
+    .char-count {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 6px;
+    }
+
+    /* =========================================================
+       5. 학생 모드: 모아보기 & 낱말 태그 & 비밀 편지
+       ========================================================= */
+    .review-item {
+      border-top: 2px solid #F1F5F9;
+      padding: 14px 0;
+    }
+
+    .review-item:first-of-type {
+      border-top: none;
+    }
+
+    .quote-box {
+      background: #FFFDF7;
+      border: 2px solid #FFE8B6;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--text-main);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0F766E;
+      cursor: pointer;
+      background: #F0FDFA;
+      border: 2px solid #99F6E4;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag-chip {
+      padding: 10px 16px;
+      border-radius: 50px;
+      border: 2px solid var(--border-gray);
+      background: #FFFFFF;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .tag-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tag-chip.picked {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    .letter-textarea {
+      width: 100%;
+      border: 2px solid #FDA4AF;
+      border-radius: var(--radius-md);
+      background: #FFF1F2;
+      padding: 14px 16px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.6;
+      min-height: 110px;
+      outline: none;
+      resize: vertical;
+    }
+
+    .letter-textarea:focus {
+      background: #FFFFFF;
+      border-color: #E11D48;
+    }
+
+    /* =========================================================
+       6. 선생님 공간: 3단계 탭, 드롭존, 내용 고르기, 인포그래픽/발표
+       ========================================================= */
+    .teacher-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .teacher-tab-btn {
+      padding: 12px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .teacher-tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(255, 159, 28, 0.3);
+    }
+
+    .demo-banner {
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .text-input {
+      padding: 11px 14px;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      background: #FFFFFF;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .dropzone {
+      border: 3px dashed #7DD3FC;
+      background: #F0F9FF;
+      border-radius: var(--radius-md);
+      padding: 28px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone.over {
+      background: #E0F2FE;
+      border-color: var(--primary);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: 50px;
+      border: 2px solid var(--border-gray);
+      background: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .filter-chip.active {
+      background: var(--secondary);
+      border-color: var(--secondary-dark);
+      color: #FFFFFF;
+    }
+
+    .answer-pick-card {
+      border: 2px solid var(--border-gray);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .answer-pick-card.chosen {
+      background: #FFFDF5;
+      border-color: var(--primary);
+    }
+
+    .star-btn {
+      font-size: 1.25rem;
+      padding: 4px 8px;
+      border-radius: 10px;
+      opacity: 0.4;
+    }
+
+    .star-btn.starred {
+      opacity: 1;
+      background: #FEF3C7;
+    }
+
+    .private-details {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .private-details summary {
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .poster-preview-box {
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .poster-preview-box canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    /* =========================================================
+       7. 모달, 발표 화면, 토스트 알림
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--border-soft);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-box.wide {
+      max-width: 920px;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      background: var(--bg-cream);
+      border-bottom: 2px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 전자칠판 발표 모드 오버레이 */
+    .present-overlay {
+      position: fixed;
+      inset: 0;
+      background: #1E1B2E;
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .present-overlay.open {
+      display: flex;
+    }
+
+    .present-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .present-stage canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .present-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+      z-index: 10000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 760px) {
+      .hero-banner { flex-direction: column-reverse; text-align: center; padding: 18px; }
+      .hero-text h1 { font-size: 1.5rem; }
+      .stage-card { padding: 20px; }
+      .report-grid { grid-template-columns: 1fr; }
+      .teacher-tabs { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================
+       8. A4 인쇄 최적화
+       ========================================================= */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF !important; padding: 0; }
+      .top-header, .utility-bar, .mode-switch, .teacher-tabs, .demo-banner,
+      .modal-overlay, .present-overlay, .toast-msg, #confetti-canvas,
+      button { display: none !important; }
+      .stage-card { border: 2px solid #CBD5E1; box-shadow: none; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-msg" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- 상단 헤더 -->
+  <header id="top-header" class="top-header"></header>
+
+  <!-- 메인 앱 영역 -->
+  <main id="app-root" class="main-container"></main>
+
+  <!-- 공용 모달 -->
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">안내</h2>
+        <button id="modal-close-btn" class="outline-btn" style="padding: 6px 14px;">✖ 닫기</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 전자칠판 발표 모드 -->
+  <div id="present-overlay" class="present-overlay">
+    <div id="present-stage" class="present-stage"></div>
+    <div class="present-controls">
+      <button id="btn-slide-prev" class="outline-btn">⬅ 이전</button>
+      <span id="present-counter">1 / 1</span>
+      <button id="btn-slide-next" class="outline-btn">다음 ➡</button>
+      <button id="btn-slide-close" class="danger-btn">✖ 발표 끝내기</button>
+    </div>
+  </div>
+
+  <!-- 배포 설정 (학생용 HTML 내보내기 시 이 영역만 자동 치환됩니다) -->
+  <script type="application/json" id="app-settings">{"only":false,"group":"3학년 우리 반","name":"","id":"default","theme":"teacher","submitUrl":"https://docs.google.com/forms/d/e/1FAIpQLScy8tbj8AmZ2Xn98SpNiCdlpOMlabkG4OzMyRkDTYqjb7op8w/viewform","editUrl":"https://docs.google.com/forms/d/1JAtf-11zOe9j37frzWecyWdxE_U4f4uyc5KTGMiwxjg/edit"}</script>
+
+  <script>
+    'use strict';
+
+    /* =========================================================
+       1. Web Audio API 효과음 엔진 (외부 음원 불필요)
+       ========================================================= */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      },
+      playStep() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.2);
+        });
+      },
+      playFanfare() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.1;
+          const dur = i === 3 ? 0.5 : 0.2;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        });
+      },
+      playShutter() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [880, 1174.66, 1567.98].forEach((freq, i) => {
+          const t = now + i * 0.065;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i === 0 ? 'square' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(i === 0 ? 0.07 : 0.15, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (i === 2 ? 0.3 : 0.08));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + (i === 2 ? 0.3 : 0.08));
+        });
+      }
+    };
+
+    /* =========================================================
+       2. 지혜 부엉이 인라인 SVG (우리 반 배움 놀이터 마스코트)
+       ========================================================= */
+    const OWL_SVG = `
+      <svg viewBox="0 0 120 120" width="84%" height="84%" aria-label="지혜 부엉이">
+        <ellipse cx="60" cy="70" rx="38" ry="40" fill="#8D5B4C"/>
+        <ellipse cx="60" cy="80" rx="25" ry="26" fill="#FDE6C4"/>
+        <path d="M48 74 Q52 79 56 74 M64 74 Q68 79 72 74 M56 86 Q60 91 64 86" stroke="#D4A373" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <polygon points="28,36 42,24 46,44" fill="#6F4336"/>
+        <polygon points="92,36 78,24 74,44" fill="#6F4336"/>
+        <ellipse cx="22" cy="72" rx="10" ry="22" fill="#6F4336" transform="rotate(14 22 72)"/>
+        <ellipse cx="98" cy="72" rx="10" ry="22" fill="#6F4336" transform="rotate(-14 98 72)"/>
+        <circle cx="45" cy="52" r="15" fill="#FFFFFF" stroke="#6F4336" stroke-width="3"/>
+        <circle cx="75" cy="52" r="15" fill="#FFFFFF" stroke="#6F4336" stroke-width="3"/>
+        <circle cx="46" cy="52" r="7" fill="#222538"/>
+        <circle cx="74" cy="52" r="7" fill="#222538"/>
+        <circle cx="48" cy="49" r="2.5" fill="#FFFFFF"/>
+        <circle cx="76" cy="49" r="2.5" fill="#FFFFFF"/>
+        <polygon points="54,60 66,60 60,70" fill="#FF9F1C"/>
+        <polygon points="60,12 90,22 60,32 30,22" fill="#222538"/>
+        <line x1="88" y1="22" x2="88" y2="36" stroke="#FF9F1C" stroke-width="3"/>
+        <circle cx="88" cy="37" r="3.5" fill="#FF9F1C"/>
+      </svg>
+    `;
+
+    /* =========================================================
+       3. 초등 3학년 눈높이 2가지 버전 데이터 (선생님 사용 설명서 / 나 사용 설명서)
+       ========================================================= */
+    const ANIMALS = [
+      { id: '강아지', emoji: '🐶' },
+      { id: '고양이', emoji: '🐱' },
+      { id: '곰돌이', emoji: '🐻' },
+      { id: '토끼', emoji: '🐰' },
+      { id: '부엉이', emoji: '🦉' },
+      { id: '사자', emoji: '🦁' },
+      { id: '판다', emoji: '🐼' },
+      { id: '돌고래', emoji: '🐬' },
+      { id: '여우', emoji: '🦊' },
+      { id: '다람쥐', emoji: '🐿️' }
+    ];
+
+    const THEMES = {
+      teacher: {
+        appTitle: '선생님 사용 설명서',
+        heroTitle: '우리 반 <span>선생님 사용 설명서</span>',
+        heroSub: '지혜 부엉이와 함께 한 해의 소중한 추억을 꺼내 내년 3학년 동생들에게 선생님을 소개해 볼까요?',
+        posterMain: '선생님 사용 설명서 🦉',
+        posterSub: '✨ 내년 3학년 동생들에게 들려주는 우리 반 이야기',
+        tagTitle: '선생님 하면 떠오르는 말',
+        animalTitle: '선생님과 닮은 동물·캐릭터 별명',
+        animalSub: '선생님을 보면 떠오르는 동물이나 캐릭터를 고르고, 이유를 한 줄로 적어 봐요!',
+        animalPlaceholder: '예: 항상 따뜻하게 웃어 주셔서 다정한 강아지 같아요!',
+        letterTitle: '선생님께만 전하는 비밀 편지',
+        letterSub: '고마웠던 일이나 하고 싶은 말을 솔직하게 적어 보세요. 이 편지는 내년 소개 자료에 들어가지 않아요!',
+        letterPlaceholder: '선생님, 1년 동안 정말 감사했어요! 사실은요…',
+        questions: [
+          {
+            short: '좋아하시는 행동',
+            emoji: '💖',
+            color: '#FFE4E6',
+            title: '선생님이 활짝 웃으실 때는 언제인가요?',
+            sub: '선생님이 기분 좋아 보이시거나 칭찬해 주셨던 순간을 떠올려 봐요!',
+            placeholder: '예: 친구가 넘어졌을 때 먼저 다가가서 도와줄 때 활짝 웃으셨어요.',
+            hint: '수업 시간이나 쉬는 시간에 선생님이 "참 잘했어!", "고마워!" 하고 칭찬해 주셨던 때를 떠올려 볼까요?',
+            posterTitle: '선생님이 좋아하시는 행동',
+            starters: ['선생님은 우리가 ', '친구랑 서로 도울 때 ', '수업 시간에 열심히 ']
+          },
+          {
+            short: '조심할 행동',
+            emoji: '⚠️',
+            color: '#FEF3C7',
+            title: '선생님이 속상해하시거나 멈추자고 하실 때는 언제인가요?',
+            sub: '친구의 이름은 빼고, 우리가 조심하면 좋을 행동을 적어 봐요.',
+            placeholder: '예: 친구가 발표할 때 장난치거나 복도에서 뛰면 위험하다고 하셨어요.',
+            hint: '우리 반 친구들의 안전이나 교실 약속을 지키기 위해 선생님이 꼭 강조하시는 것을 생각해 봐요.',
+            posterTitle: '우리 반이 조심할 행동',
+            starters: ['선생님은 우리가 ', '친구가 발표할 때 ', '복도나 교실에서 ']
+          },
+          {
+            short: '자주 하시는 말씀',
+            emoji: '💬',
+            color: '#E0F2FE',
+            title: '선생님이 가장 자주 하시는 단골 말씀은 무엇인가요?',
+            sub: '눈을 감고 선생님의 표정과 말투를 떠올려 봐요!',
+            placeholder: '예: “틀려도 괜찮아! 용기 내서 말해 볼 사람?”',
+            hint: '아침 인사할 때, 수업 시작할 때, 집에 갈 때 선생님이 꼭 하시는 말씀이 있나요?',
+            posterTitle: '선생님의 단골 말씀',
+            starters: ['선생님은 자주 “', '아침에 교실에 오면 “', '어려운 문제가 나오면 “']
+          },
+          {
+            short: '나의 자람',
+            emoji: '🌱',
+            color: '#DCFCE7',
+            title: '선생님과 함께하면서 내가 멋지게 달라진 점은 무엇인가요?',
+            sub: '3학년 처음의 나와 지금의 나를 비교해 봐요. 작은 변화도 아주 멋져요!',
+            placeholder: '예: 예전에는 발표가 부끄러웠는데, 이제는 손을 번쩍 들 수 있어요.',
+            hint: '혼자서 해내서 뿌듯했던 일이나, 선생님이 응원해 주셔서 용기가 났던 일을 적어 봐요.',
+            posterTitle: '선생님과 함께 자란 우리',
+            starters: ['예전에는 어려웠는데, 이제는 ', '선생님 덕분에 나는 ', '3학년이 되어서 가장 뿌듯한 건 ']
+          },
+          {
+            short: '우리 반 자랑',
+            emoji: '⭐',
+            color: '#FEF9C3',
+            title: '우리 반의 가장 좋은 점은 무엇인가요?',
+            sub: '‘우리 반이라서 참 좋다!’ 하고 느꼈던 모습을 자랑해 봐요.',
+            placeholder: '예: 누가 실수해도 놀리지 않고 “괜찮아!” 하고 응원해 줘요.',
+            hint: '모둠 활동할 때, 체육 시간, 급식 시간에 우리 반 친구들이 서로 어떻게 대하나요?',
+            posterTitle: '우리가 자랑하고 싶은 우리 반',
+            starters: ['우리 반의 가장 좋은 점은 ', '우리 반 친구들은 서로 ', '함께 활동할 때 우리 반은 ']
+          },
+          {
+            short: '즐거웠던 날',
+            emoji: '📸',
+            color: '#F3E8FF',
+            title: '우리 반에서 가장 신나고 즐거웠던 순간은 언제였나요?',
+            sub: '다시 돌아가고 싶은 하루를 영화의 한 장면처럼 적어 봐요.',
+            placeholder: '예: 운동회에서 다 같이 목이 터져라 응원했던 날이 제일 재밌었어요!',
+            hint: '현장체험학습, 체육대회, 학예회, 아니면 평범한 쉬는 시간의 재미있던 일도 좋아요.',
+            posterTitle: '두고두고 웃음 나는 순간',
+            starters: ['내가 제일 즐거웠던 날은 ', '그날 우리 반은 다 같이 ', '생각만 해도 웃음이 나는 일은 ']
+          },
+          {
+            short: '내년 동생들에게',
+            emoji: '💌',
+            color: '#FCE7F3',
+            title: '내년에 선생님을 만날 3학년 동생들에게 한마디!',
+            sub: '처음 선생님을 만날 동생들에게 나만 아는 꿀팁을 알려 주세요.',
+            placeholder: '예: 처음엔 긴장되겠지만, 아침에 크게 인사하면 선생님이 정말 좋아하셔!',
+            hint: '3학년 첫날의 나에게 꼭 알려 주고 싶은 비밀 팁이 있다면 무엇인가요?',
+            posterTitle: '처음 선생님을 만나는 너에게',
+            starters: ['처음엔 나도 긴장했어. 그런데 ', '선생님과 빨리 친해지려면 ', '내년 3학년 친구들아, ']
+          }
+        ],
+        tags: [
+          { id: '다정해요', emoji: '💛' },
+          { id: '유쾌해요', emoji: '😄' },
+          { id: '꼼꼼해요', emoji: '📋' },
+          { id: '열정적이에요', emoji: '🔥' },
+          { id: '공평해요', emoji: '⚖️' },
+          { id: '든든해요', emoji: '🛡️' },
+          { id: '바르게 이끌어요', emoji: '🧭' },
+          { id: '차분해요', emoji: '🌿' },
+          { id: '엉뚱해요', emoji: '🤪' },
+          { id: '솔직해요', emoji: '💬' },
+          { id: '에너지 넘쳐요', emoji: '⚡' },
+          { id: '잘 기다려줘요', emoji: '⏳' }
+        ]
+      },
+      self: {
+        appTitle: '나 사용 설명서',
+        heroTitle: '우리 반 <span>나 사용 설명서</span>',
+        heroSub: '지혜 부엉이와 함께 나의 성격과 좋아하는 것을 소개해 보아요! 친구들과 더 빨리 친해질 수 있어요.',
+        posterMain: '우리 반 친구들 사용 설명서 🌱',
+        posterSub: '✨ 서로를 알아가며 더 친해지는 우리 반 이야기',
+        tagTitle: '나를 표현하는 반짝이는 낱말',
+        animalTitle: '나와 닮은 동물·캐릭터 별명',
+        animalSub: '나와 꼭 닮은 동물이나 캐릭터를 고르고, 이유를 한 줄로 적어 봐요!',
+        animalPlaceholder: '예: 뛰어노는 걸 좋아해서 에너지 넘치는 강아지 같아요!',
+        letterTitle: '선생님께만 살짝 전하는 나의 이야기',
+        letterSub: '선생님이 미리 알아주셨으면 하는 점이나 궁금한 점을 살짝 적어 주세요. 선생님만 읽어요!',
+        letterPlaceholder: '선생님, 저는 사실 이런 점이 조금 기대되기도 하고 떨리기도 해요…',
+        questions: [
+          {
+            short: '내가 좋아할 때',
+            emoji: '💖',
+            color: '#FFE4E6',
+            title: '나는 언제 기분이 가장 좋아지나요?',
+            sub: '친구들이 나에게 이렇게 해 주면 기분이 날아갈 것 같아요!',
+            placeholder: '예: 친구가 먼저 “같이 놀자!” 하고 말을 걸어 주면 기분이 정말 좋아요.',
+            hint: '칭찬을 들었을 때, 좋아하는 놀이를 할 때, 맛있는 급식이 나올 때를 떠올려 봐요.',
+            posterTitle: '우리가 기분 좋아지는 순간',
+            starters: ['나는 친구가 ', '내가 제일 신날 때는 ', '누군가 나에게 ']
+          },
+          {
+            short: '취급 주의사항',
+            emoji: '⚠️',
+            color: '#FEF3C7',
+            title: '내가 속상하거나 힘들어하는 순간은 언제인가요?',
+            sub: '친구들이 꼭 알아주고 배려해 주면 좋겠는 점을 알려 주세요.',
+            placeholder: '예: 장난으로라도 별명을 부르며 놀리면 마음이 속상해요.',
+            hint: '내가 싫어하는 말이나 행동, 배려받고 싶은 순간을 부드럽게 적어 봐요.',
+            posterTitle: '서로 꼭 지켜 줄 배려 약속',
+            starters: ['나는 누군가 ', '내가 속상할 때는 ', '친구들이 이것만은 ']
+          },
+          {
+            short: '나의 단골 말버릇',
+            emoji: '💬',
+            color: '#E0F2FE',
+            title: '내가 평소 자주 쓰는 말이나 인사말은 무엇인가요?',
+            sub: '친구들과 이야기할 때 나도 모르게 자주 하는 말이 있나요?',
+            placeholder: '예: “우와, 진짜 대박이다!”, “괜찮아, 다시 해 보자!”',
+            hint: '기분 좋을 때, 놀랐을 때, 친구를 응원할 때 쓰는 나만의 말을 적어 봐요.',
+            posterTitle: '우리 반 친구들의 단골 말버릇',
+            starters: ['내가 제일 자주 하는 말은 “', '신날 때 나는 “', '친구에게 자주 하는 말은 “']
+          },
+          {
+            short: '나의 자랑거리',
+            emoji: '🌟',
+            color: '#DCFCE7',
+            title: '내가 잘하는 것 또는 자랑하고 싶은 장점은 무엇인가요?',
+            sub: '아주 작은 장점이라도 괜찮아요! 당당하게 자랑해 봐요.',
+            placeholder: '예: 종이접기를 잘하고, 친구 이야기를 끝까지 잘 들어줘요.',
+            hint: '운동, 그림, 만들기, 정리 정돈, 친절한 인사 등 무엇이든 멋진 장점이에요!',
+            posterTitle: '반짝반짝 빛나는 나의 장점',
+            starters: ['내가 자신 있는 것은 ', '나의 멋진 장점은 ', '친구들이 나를 보고 ']
+          },
+          {
+            short: '나와 친해지는 법',
+            emoji: '🤝',
+            color: '#FEF9C3',
+            title: '나와 10초 만에 베스트 프렌드가 되는 꿀팁은?',
+            sub: '새 친구가 나에게 어떻게 다가오면 금방 친해질 수 있을까요?',
+            placeholder: '예: 내가 좋아하는 만화나 보드게임 이야기를 하면 금방 친해져요!',
+            hint: '같이 하고 싶은 놀이, 좋아하는 음식이나 책 이야기를 알려 주면 좋아요.',
+            posterTitle: '우리와 10초 만에 친해지는 꿀팁',
+            starters: ['나와 빨리 친해지려면 ', '나에게 먼저 “', '같이 하면 즐거운 건 ']
+          },
+          {
+            short: '최애 취미·놀이',
+            emoji: '🎮',
+            color: '#F3E8FF',
+            title: '쉬는 시간이나 주말에 내가 가장 좋아하는 놀이는?',
+            sub: '시간 가는 줄 모르고 빠져드는 나만의 취미를 소개해 봐요.',
+            placeholder: '예: 운동장에서 피구하기, 레고로 로봇 만들기를 제일 좋아해요.',
+            hint: '그림 그리기, 책 읽기, 줄넘기, 숨바꼭질 등 내가 즐기는 활동을 적어 봐요.',
+            posterTitle: '우리가 푹 빠진 최애 놀이',
+            starters: ['쉬는 시간에 나는 ', '주말에 제일 좋아하는 건 ', '시간 가는 줄 모르는 취미는 ']
+          },
+          {
+            short: '올해 나의 목표',
+            emoji: '🚀',
+            color: '#FCE7F3',
+            title: '올해 우리 반에서 꼭 이루고 싶은 멋진 목표는?',
+            sub: '1년 동안 우리 반 친구들과 함께 만들어 가고 싶은 다짐을 적어 봐요.',
+            placeholder: '예: 모든 친구들과 한 번씩 짝꿍이 되어 사이좋게 지내고 싶어요!',
+            hint: '발표 많이 하기, 책 50권 읽기, 친구 많이 사귀기 등 멋진 목표를 정해 봐요.',
+            posterTitle: '올해 우리 반의 멋진 다짐',
+            starters: ['올해 나는 꼭 ', '우리 반 친구들과 함께 ', '1년 뒤 나의 멋진 모습은 ']
+          }
+        ],
+        tags: [
+          { id: '다정해요', emoji: '💛' },
+          { id: '씩씩해요', emoji: '🦁' },
+          { id: '호기심왕', emoji: '🔍' },
+          { id: '장난꾸러기', emoji: '😜' },
+          { id: '꼼꼼해요', emoji: '📋' },
+          { id: '상상력왕', emoji: '🎨' },
+          { id: '운동좋아', emoji: '⚽' },
+          { id: '책벌레', emoji: '📚' },
+          { id: '배려왕', emoji: '🤝' },
+          { id: '부끄럼쟁이', emoji: '😊' },
+          { id: '웃음부자', emoji: '😄' },
+          { id: '아이디어왕', emoji: '💡' }
+        ]
+      }
+    };
+
+    /* =========================================================
+       4. 상태 관리 및 유틸리티
+       ========================================================= */
+    const cfg = JSON.parse(document.getElementById('app-settings').textContent);
+    const STORAGE_KEY = 'class_teacher_manual_v2_' + (cfg.id || 'default');
+    let baseHtmlSnapshot = '';
+
+    function getActiveThemeKey() {
+      if (cfg.only) return cfg.theme === 'self' ? 'self' : 'teacher';
+      return currentWork().theme === 'self' ? 'self' : 'teacher';
+    }
+
+    function getTheme() {
+      return THEMES[getActiveThemeKey()] || THEMES.teacher;
+    }
+
+    function getQuestions() {
+      return getTheme().questions;
+    }
+
+    function getTags() {
+      return getTheme().tags;
+    }
+
+    function uid() {
+      const arr = new Uint8Array(8);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+      else for (let i = 0; i < 8; i++) arr[i] = Math.floor(Math.random() * 256);
+      return Array.from(arr, n => n.toString(16).padStart(2, '0')).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cleanText(s, maxLen = 240) {
+      return typeof s === 'string'
+        ? s.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, maxLen)
+        : '';
+    }
+
+    function createEmptyNote() {
+      return {
+        format: 'play-teacher-manual-1',
+        id: uid(),
+        group: cfg.group || '',
+        stamp: Date.now(),
+        text: Array(7).fill(''),
+        allow: Array(7).fill(true),
+        tags: [],
+        animal: '',
+        animalReason: '',
+        letter: ''
+      };
+    }
+
+    function createBlankWork() {
+      return {
+        format: 'play-teacher-work-1',
+        group: cfg.group || '3학년 우리 반',
+        name: cfg.name || '',
+        theme: cfg.theme || 'teacher',
+        submitUrl: cfg.submitUrl || '',
+        editUrl: cfg.editUrl || '',
+        notes: [],
+        picked: {},
+        edits: {},
+        stars: {}
+      };
+    }
+
+    function validateNote(raw) {
+      if (!raw || (raw.format !== 'play-teacher-manual-1' && raw.format !== 'memory-note-1')) {
+        throw new Error('올바른 기억노트 파일이 아니에요.');
+      }
+      if (!Array.isArray(raw.text) || raw.text.length !== 7) {
+        throw new Error('질문 7개 형식이 맞지 않아요.');
+      }
+      const allValidTags = [...THEMES.teacher.tags, ...THEMES.self.tags].map(t => t.id);
+      const texts = raw.text.map(s => cleanText(s, 240));
+      const allows = Array.isArray(raw.allow)
+        ? texts.map((s, i) => Boolean(s.trim()) && Boolean(raw.allow[i]))
+        : texts.map(s => Boolean(s.trim()));
+      const tags = Array.isArray(raw.tags)
+        ? [...new Set(raw.tags.filter(t => typeof t === 'string' && (allValidTags.includes(t) || t.length <= 12)))].slice(0, 3)
+        : [];
+      const animal = cleanText(raw.animal || '', 20);
+      const animalReason = cleanText(raw.animalReason || '', 80);
+      const letter = cleanText(raw.letter || '', 400);
+
+      if (!texts.some(s => s.trim()) && !tags.length && !animal && !letter.trim()) {
+        throw new Error('비어 있는 기록이에요.');
+      }
+      return {
+        format: 'play-teacher-manual-1',
+        id: typeof raw.id === 'string' && raw.id.length >= 8 ? raw.id : uid(),
+        group: cleanText(raw.group || '', 24),
+        stamp: Number.isSafeInteger(raw.stamp) ? raw.stamp : Date.now(),
+        text: texts,
+        allow: allows,
+        tags,
+        animal,
+        animalReason,
+        letter
+      };
+    }
+
+    const appState = {
+      mode: 'student', // 'student' | 'teacher'
+      step: 0, // 0~6: 질문, 7: 모아보기
+      hintOpen: false,
+      note: createEmptyNote(),
+      teacherTab: 0, // 0: 모으기, 1: 고르기, 2: 자료 만들기
+      teacherTopic: 0, // 0~6: 질문, 7: 비밀 편지
+      realWork: createBlankWork(),
+      isDemo: false,
+      fullPoster: false,
+      slideIndex: 0
+    };
+
+    function currentWork() {
+      return appState.isDemo ? appState.demoWork : appState.realWork;
+    }
+
+    function refKey(note, qIdx) {
+      return `${note.id}_${qIdx}`;
+    }
+
+    function countFilled(note) {
+      return note.text.filter(t => t.trim()).length;
+    }
+
+    function hasAnyContent(note) {
+      return countFilled(note) > 0 || note.tags.length > 0 || Boolean((note.animal || '').trim()) || Boolean(note.letter.trim());
+    }
+
+    function saveSession() {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ note: appState.note, step: appState.step }));
+      } catch (e) {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.note) {
+            appState.note = Object.assign(createEmptyNote(), parsed.note);
+            if (Number.isInteger(parsed.step) && parsed.step >= 0 && parsed.step <= 7) {
+              appState.step = parsed.step;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       5. 토스트, 모달, 다운로드, 클립보드 유틸
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalBox = document.getElementById('modal-box');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+
+    function openModal(title, htmlContent, wide = false) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = htmlContent;
+      modalBox.className = wide ? 'modal-box wide' : 'modal-box';
+      modalOverlay.classList.add('open');
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+    }
+
+    function openConfirm(title, message, onConfirm, confirmLabel = '확인') {
+      openModal(title, `
+        <p style="font-size: 1.02rem; font-weight: 700; color: #334155; line-height: 1.6;">${escapeHTML(message)}</p>
+        <div class="row" style="justify-content: flex-end; margin-top: 8px;">
+          <button id="cfm-cancel" class="outline-btn">취소</button>
+          <button id="cfm-ok" class="primary-btn" style="padding: 10px 22px; font-size: 0.98rem;">${escapeHTML(confirmLabel)}</button>
+        </div>
+      `);
+      document.getElementById('cfm-cancel').addEventListener('click', () => { SoundFX.playClick(); closeModal(); });
+      document.getElementById('cfm-ok').addEventListener('click', () => { SoundFX.playClick(); closeModal(); onConfirm(); });
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', () => { SoundFX.playClick(); closeModal(); });
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('⚠️ 복사에 실패했어요. 직접 드래그해서 복사해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function pickFiles(multiple, callback) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json,.txt,application/json,text/plain';
+      input.multiple = multiple;
+      input.onchange = () => {
+        if (input.files && input.files.length) callback([...input.files]);
+      };
+      input.click();
+    }
+
+    /* =========================================================
+       6. 예시 데이터 생성 (초등 3학년 햇살반 예시)
+       ========================================================= */
+    function buildDemoWork() {
+      const w = createBlankWork();
+      w.group = '3학년 햇살반 (예시)';
+      w.name = '하늘 선생님';
+      w.theme = appState.realWork.theme || 'teacher';
+      const samples = [
+        [
+          '친구가 실수했을 때 놀리지 않고 “괜찮아!” 하고 응원해 줄 때 활짝 웃으셨어요.',
+          '친구가 발표하는데 옆에서 떠들거나 장난치는 걸 속상해하세요.',
+          '“틀려도 괜찮아! 용기 내서 말해 볼 사람?”',
+          '3학년 처음엔 발표가 무서웠는데, 이제는 손을 번쩍 들고 발표할 수 있어요!',
+          '우리 반은 쉬는 시간에 다 같이 어울려 노는 착한 친구들이 많아요.',
+          '비가 와서 체육관 대신 교실에서 종이비행기 멀리 날리기 대회를 했을 때가 제일 웃겼어요!',
+          '아침에 큰 소리로 인사해 봐! 선생님이 두 배로 크게 웃어 주실 거야.'
+        ],
+        [
+          '모둠 활동 끝나고 우리 스스로 교실 뒷정리를 깨끗이 하면 엄지 척 해 주세요.',
+          '복도에서 뛰면 크게 다칠 수 있다고 꼭 걸어 다니라고 하셨어요.',
+          '“지금 옆 친구의 표정은 어떤지 살펴볼까?”',
+          '예전보다 알림장을 꼼꼼하게 적고 숙제를 스스로 챙기게 되었어요.',
+          '다 같이 노래 부를 때 목소리가 씩씩하고 커서 좋아요!',
+          '학예회 춤 연습하다가 선생님이랑 다 같이 박자를 틀려서 배꼽 잡고 웃었어요.',
+          '궁금한 게 있으면 쉬는 시간에 찾아가 봐. 선생님이 친절하게 알려 주셔!'
+        ],
+        [
+          '어려운 수학 문제를 포기하지 않고 끝까지 풀어 보려고 노력할 때 칭찬해 주세요.',
+          '',
+          '“오늘 하루 중 가장 고마웠던 일은 뭐야?”',
+          '싫어하던 반찬도 한 입씩 용기 내어 먹어 볼 수 있게 되었어요.',
+          '새로 전학 온 친구도 금방 친해질 수 있는 따뜻한 반이에요.',
+          '운동회에서 우리 팀을 목이 터져라 응원했던 날이 기억에 남아요!',
+          '첫날에 하고 싶은 교실 놀이를 선생님께 살짝 이야기해 봐!'
+        ]
+      ];
+      const tagSets = [
+        ['다정해요', '유쾌해요', '든든해요'],
+        ['다정해요', '열정적이에요', '꼼꼼해요'],
+        ['든든해요', '유쾌해요', '잘 기다려줘요']
+      ];
+      const animalSamples = [
+        { animal: '강아지', reason: '아침마다 반갑게 웃으며 맞아 주셔서 다정한 강아지 같아요!' },
+        { animal: '부엉이', reason: '모르는 걸 물어보면 지혜롭게 척척 알려 주셔서 부엉이 같아요!' },
+        { animal: '곰돌이', reason: '우리 반을 항상 든든하게 지켜 주시는 따뜻한 곰돌이 같아요!' }
+      ];
+      samples.forEach((arr, idx) => {
+        const n = createEmptyNote();
+        n.group = w.group;
+        n.text = arr;
+        n.allow = arr.map(s => Boolean(s.trim()));
+        n.tags = tagSets[idx];
+        n.animal = animalSamples[idx].animal;
+        n.animalReason = animalSamples[idx].reason;
+        if (idx === 0) n.letter = '선생님! 1년 동안 저를 항상 응원해 주셔서 정말 감사합니다. 4학년 올라가서도 놀러 올게요!';
+        w.notes.push(n);
+        arr.forEach((s, qIdx) => {
+          if (s.trim() && idx < 2) w.picked[refKey(n, qIdx)] = true;
+        });
+      });
+      return w;
+    }
+
+    /* =========================================================
+       7. 헤더 렌더링
+       ========================================================= */
+    function renderHeader() {
+      const header = document.getElementById('top-header');
+      const theme = getTheme();
+      header.innerHTML = `
+        <div id="btn-logo" class="app-brand">
+          <span>🦉 ${theme.appTitle}</span>
+          <span class="brand-badge">우리 반 배움 놀이터</span>
+        </div>
+        ${cfg.only ? '' : `
+          <div class="mode-switch">
+            <button id="mode-student" class="mode-btn ${appState.mode === 'student' ? 'active' : ''}">✏️ 학생 기록장</button>
+            <button id="mode-teacher" class="mode-btn ${appState.mode === 'teacher' ? 'active' : ''}">⚙️ 선생님 공간</button>
+          </div>
+        `}
+        <div class="header-controls">
+          <button id="btn-sound" class="icon-btn">${SoundFX.muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'}</button>
+          <button id="btn-fullscreen" class="icon-btn">${document.fullscreenElement ? '🗗 창 모드' : '🖥️ 전체화면'}</button>
+          <button id="btn-help" class="icon-btn">❓ 도움말</button>
+        </div>
+      `;
+
+      document.getElementById('btn-logo').addEventListener('click', () => {
+        SoundFX.playClick();
+        appState.mode = 'student';
+        appState.step = 0;
+        render();
+      });
+
+      if (!cfg.only) {
+        document.getElementById('mode-student').addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.mode = 'student';
+          render();
+        });
+        document.getElementById('mode-teacher').addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.mode = 'teacher';
+          render();
+        });
+      }
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        SoundFX.muted = !SoundFX.muted;
+        if (!SoundFX.muted) SoundFX.playClick();
+        renderHeader();
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        SoundFX.playClick();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {
+            showToast('💡 구글 사이트 화면에서는 브라우저 확대 기능을 이용해 주세요!');
+          });
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.getElementById('btn-help').addEventListener('click', () => {
+        SoundFX.playClick();
+        openHelpModal();
+      });
+    }
+
+    function openHelpModal() {
+      const items = appState.mode === 'student'
+        ? [
+            ['1. 말문 트기 버튼으로 쉽게 써요', '글쓰기가 막막할 때는 입력창 위의 ‘말문 트기’ 버튼을 눌러 보세요! 문장이 자동으로 시작돼요.'],
+            ['2. 닮은 동물 별명 & 공개 여부 고르기', '‘모아보기’에서 닮은 동물 별명을 고르고, 익명으로 소개해도 좋은 답변만 체크해 주세요.'],
+            ['3. [선생님께 보내기]로 10초 제출!', '맨 아래 ‘선생님께 보내기’ 버튼을 누르면 내 기록이 자동 복사돼요. 설문지가 열리면 붙여넣고 제출만 누르면 끝!']
+          ]
+        : [
+            ['1. 버전 선택 & 구글 설문지 주소 연결', '1단계에서 [선생님 사용 설명서 / 나 사용 설명서] 버전을 고르고, 연결된 구글 설문지 링크를 확인한 뒤 [학생용 HTML 저장]으로 배포하세요.'],
+            ['2. 답변 모으기 & 내용 고르기', '구글 설문지 응답 시트에서 학생들의 답변 코드 열을 통째로 복사해 [답변 코드 붙여넣기]에 넣으면 한 번에 모입니다!'],
+            ['3. 포스터 저장 & 전자칠판 발표', '3단계 ‘자료 만들기’에서 우리 반 인포그래픽 포스터를 PNG로 저장하거나, 전자칠판 발표 모드로 멋지게 소개해 보세요!']
+          ];
+      openModal('❓ 이용 방법 안내', `
+        ${items.map(([h, p]) => `
+          <div style="background:#FFFBF0; border:2px solid #FFE4B5; border-radius:14px; padding:14px 16px;">
+            <div style="font-size:1.05rem; font-weight:900; color:#9A4D00; margin-bottom:4px;">${h}</div>
+            <div style="font-size:0.95rem; font-weight:700; color:#4F566B; line-height:1.55;">${p}</div>
+          </div>
+        `).join('')}
+        <div style="background:#F0FDF4; border:2px solid #86EFAC; border-radius:12px; padding:12px 14px; font-size:0.9rem; font-weight:800; color:#166534;">
+          🔒 안심하세요! 입력한 내용은 외부 서버로 전송되지 않고 이 기기 안에서만 안전하게 처리돼요.
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       8. 학생 모드 렌더링 (질문 1~7 & 모아보기)
+       ========================================================= */
+    const appRoot = document.getElementById('app-root');
+
+    function render() {
+      renderHeader();
+      if (appState.mode === 'student') {
+        if (appState.step < 7) renderStudentQuestion();
+        else renderStudentReview();
+      } else {
+        renderTeacherMode();
+      }
+    }
+
+    function renderStudentQuestion() {
+      const theme = getTheme();
+      const questions = getQuestions();
+      const q = questions[appState.step];
+      const classLabel = [cfg.only ? cfg.group : currentWork().group, cfg.only ? cfg.name : currentWork().name].filter(Boolean).join(' · ');
+      const currentText = appState.note.text[appState.step] || '';
+
+      appRoot.innerHTML = `
+        <section class="hero-banner">
+          <div class="hero-text">
+            ${classLabel ? `<div class="hero-class-tag">🏫 ${escapeHTML(classLabel)}</div>` : ''}
+            <h1>${theme.heroTitle}</h1>
+            <p>${theme.heroSub}</p>
+          </div>
+          <div class="owl-avatar">${OWL_SVG}</div>
+        </section>
+
+        <section class="stage-card">
+          <div class="progress-bar-box">
+            <span class="step-pill">질문 ${appState.step + 1} / 7</span>
+            <div class="segments">
+              ${questions.map((item, i) => `
+                <button class="seg-btn ${i === appState.step ? 'current' : (appState.note.text[i].trim() ? 'filled' : '')}"
+                        data-jump="${i}" title="${i + 1}. ${item.short}" aria-label="${i + 1}번 ${item.short}"></button>
+              `).join('')}
+            </div>
+            <button id="btn-all-q" class="outline-btn" style="padding: 7px 14px; font-size: 0.88rem;">📋 전체 질문</button>
+          </div>
+
+          <div class="prompt-header">
+            <div class="prompt-emoji-circle" style="background: ${q.color};">${q.emoji}</div>
+            <div>
+              <h2 class="prompt-title">${q.title}</h2>
+              <p class="prompt-sub">${q.sub}</p>
+            </div>
+          </div>
+
+          <!-- 말문 트기(문장 시작) 버튼 -->
+          <div class="starter-wrap">
+            <span class="starter-label">✨ 말문 트기 (어떻게 시작할지 고민될 때 톡 눌러 보세요!)</span>
+            <div class="starter-chips">
+              ${q.starters.map((st, idx) => `<button type="button" class="starter-chip" data-starter="${idx}">➕ ${escapeHTML(st)}…</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="notebook-box">
+            <textarea id="answer-input" class="notebook-textarea" maxlength="240" placeholder="${escapeHTML(q.placeholder)}">${escapeHTML(currentText)}</textarea>
+            <div class="row-between" style="margin-top: 10px;">
+              <button id="btn-hint" class="hint-toggle-btn">💡 ${appState.hintOpen ? '기억 힌트 닫기' : '기억 힌트 보기'}</button>
+              <span id="char-count" class="char-count">${currentText.length} / 240자</span>
+            </div>
+          </div>
+
+          ${appState.hintOpen ? `<div class="hint-box">🦉 <strong>지혜 부엉이의 힌트:</strong> ${q.hint}</div>` : ''}
+
+          <div class="row-between" style="margin-top: 4px;">
+            <span style="font-size: 0.88rem; font-weight: 800; color: #0F766E;">☁️ 이 탭에 자동 임시 저장돼요</span>
+            <div class="row">
+              <button id="btn-prev" class="outline-btn" ${appState.step === 0 ? 'disabled' : ''}>⬅ 이전</button>
+              <button id="btn-next" class="primary-btn">${appState.step === 6 ? '🎉 모아보기 & 제출' : '다음 질문 ➡'}</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="utility-bar">
+          <div class="row">
+            <button id="btn-reset-note" class="text-btn">🔄 새로 쓰기</button>
+          </div>
+          <button id="btn-go-review" class="text-btn" style="color:#E08200;">📖 바로 모아보기 ➡</button>
+        </div>
+      `;
+
+      const textarea = document.getElementById('answer-input');
+      const countEl = document.getElementById('char-count');
+      textarea.addEventListener('input', () => {
+        appState.note.text[appState.step] = textarea.value;
+        appState.note.stamp = Date.now();
+        if (textarea.value.trim() && appState.note.allow[appState.step] === undefined) {
+          appState.note.allow[appState.step] = true;
+        }
+        countEl.textContent = `${textarea.value.length} / 240자`;
+        saveSession();
+      });
+
+      // 말문 트기 버튼 클릭 시 입력창에 문장 시작 자동 입력
+      document.querySelectorAll('.starter-chip[data-starter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const starterText = q.starters[Number(btn.dataset.starter)];
+          const curr = textarea.value;
+          textarea.value = curr.trim() ? `${curr.trimEnd()} ${starterText}` : starterText;
+          textarea.focus();
+          textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+          appState.note.text[appState.step] = textarea.value;
+          appState.note.stamp = Date.now();
+          countEl.textContent = `${textarea.value.length} / 240자`;
+          saveSession();
+        });
+      });
+
+      document.querySelectorAll('.seg-btn[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.step = Number(btn.dataset.jump);
+          appState.hintOpen = false;
+          saveSession();
+          render();
+        });
+      });
+
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        SoundFX.playClick();
+        appState.hintOpen = !appState.hintOpen;
+        render();
+      });
+
+      document.getElementById('btn-all-q').addEventListener('click', () => {
+        SoundFX.playClick();
+        openModal('📋 7가지 질문 한눈에 보기', `
+          <p style="font-size:0.94rem; font-weight:700; color:#4F566B;">기억나는 질문부터 눌러서 적어 보아요!</p>
+          ${questions.map((item, i) => `
+            <button class="outline-btn" data-modal-q="${i}" style="justify-content: space-between; width: 100%; border-radius: 14px; padding: 12px 16px; ${i === appState.step ? 'border-color:#FF9F1C; background:#FFF4E0;' : ''}">
+              <span>${item.emoji} <strong>${i + 1}. ${item.short}</strong></span>
+              <span>${appState.note.text[i].trim() ? '✅ 작성됨' : '✏️ 쓰기'}</span>
+            </button>
+          `).join('')}
+        `);
+        modalBody.querySelectorAll('[data-modal-q]').forEach(b => {
+          b.addEventListener('click', () => {
+            SoundFX.playClick();
+            appState.step = Number(b.dataset.modalQ);
+            appState.hintOpen = false;
+            closeModal();
+            saveSession();
+            render();
+          });
+        });
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        if (appState.step > 0) {
+          SoundFX.playClick();
+          appState.step--;
+          appState.hintOpen = false;
+          saveSession();
+          render();
+        }
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        if (appState.step < 6) {
+          SoundFX.playStep();
+          appState.step++;
+          appState.hintOpen = false;
+          saveSession();
+          render();
+        } else {
+          SoundFX.playFanfare();
+          appState.step = 7;
+          saveSession();
+          render();
+          launchConfetti();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('btn-go-review').addEventListener('click', () => {
+        SoundFX.playStep();
+        appState.step = 7;
+        saveSession();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      bindStudentUtilityButtons();
+    }
+
+    function renderStudentReview() {
+      const theme = getTheme();
+      const questions = getQuestions();
+      const tags = getTags();
+      const filledCount = countFilled(appState.note);
+      const allChecked = filledCount > 0 && appState.note.text.every((s, i) => !s.trim() || appState.note.allow[i]);
+
+      appRoot.innerHTML = `
+        <div class="row-between" style="padding: 6px 4px;">
+          <div>
+            <h1 style="font-size: 1.7rem; font-weight: 900;">📖 내 기록 모아보기</h1>
+            <p style="font-size: 0.98rem; font-weight: 700; color: #4F566B; margin-top: 4px;">빈칸이 있어도 괜찮아요! 친구 이름이나 연락처는 지워 주세요.</p>
+          </div>
+          <button id="btn-back-write" class="outline-btn">⬅ 질문으로 돌아가기</button>
+        </div>
+
+        <!-- 1. 내가 쓴 답변 & 공개 허용 체크 -->
+        <section class="stage-card">
+          <div class="row-between">
+            <h2 style="font-size: 1.25rem; font-weight: 900;">✏️ 내가 쓴 답변 <span style="color:#E08200;">${filledCount}개</span></h2>
+            ${filledCount ? `<button id="btn-toggle-all-allow" class="text-btn" style="color:#0F766E;">${allChecked ? '☑ 전체 공개 해제' : '✅ 모두 공개 허용'}</button>` : ''}
+          </div>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #4F566B;">체크한 답만 우리 반 소개 자료에 익명으로 들어갈 수 있어요. 체크를 풀면 선생님만 읽어요.</p>
+
+          <div>
+            ${questions.map((q, i) => {
+              const txt = appState.note.text[i].trim();
+              return `
+                <div class="review-item">
+                  <div class="row-between">
+                    <span style="font-size: 1.05rem; font-weight: 900;">${q.emoji} ${i + 1}. ${q.short}</span>
+                    <button class="outline-btn" data-edit-q="${i}" style="padding: 5px 14px; font-size: 0.86rem;">${txt ? '✏️ 고치기' : '➕ 쓰기'}</button>
+                  </div>
+                  ${txt ? `
+                    <div class="quote-box">${escapeHTML(txt)}</div>
+                    <label class="check-label">
+                      <input type="checkbox" data-allow-idx="${i}" ${appState.note.allow[i] ? 'checked' : ''}>
+                      우리 반 소개 자료에 익명으로 실어도 좋아요
+                    </label>
+                  ` : `<p style="font-size: 0.9rem; font-weight: 600; color: #94A3B8; margin-top: 4px;">아직 적지 않았어요.</p>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 2. 닮은 동물·캐릭터 별명 지어주기 -->
+        <section class="stage-card mint-border">
+          <h2 style="font-size: 1.25rem; font-weight: 900;">🐾 ${theme.animalTitle} <span style="font-size:0.9rem; color:#0F766E;">(선택)</span></h2>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #4F566B;">${theme.animalSub}</p>
+          <div class="animal-grid">
+            ${ANIMALS.map(a => `
+              <button type="button" class="animal-chip ${appState.note.animal === a.id ? 'picked' : ''}" data-animal="${a.id}">${a.emoji} ${a.id}</button>
+            `).join('')}
+          </div>
+          <input id="animal-reason-input" class="text-input" maxlength="80" placeholder="${escapeHTML(theme.animalPlaceholder)}" value="${escapeHTML(appState.note.animalReason || '')}">
+        </section>
+
+        <!-- 3. 떠오르는 낱말 (최대 3개) -->
+        <section class="stage-card sky-border">
+          <h2 style="font-size: 1.25rem; font-weight: 900;">✨ ${theme.tagTitle} <span style="font-size:0.9rem; color:#0369A1;">(최대 3개)</span></h2>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #4F566B;">가장 잘 어울리는 낱말을 3개까지 눌러 보세요!</p>
+          <div class="tag-grid">
+            ${tags.map(t => {
+              const isPicked = appState.note.tags.includes(t.id);
+              return `<button class="tag-chip ${isPicked ? 'picked' : ''}" data-tag="${t.id}">${t.emoji} ${t.id}</button>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 4. 선생님께만 전하는 비밀 편지 -->
+        <section class="stage-card" style="border-color: #FECDD3;">
+          <h2 style="font-size: 1.25rem; font-weight: 900;">🔒 ${theme.letterTitle} <span style="font-size:0.9rem; color:#BE123C;">(선택)</span></h2>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #4F566B;">${theme.letterSub}</p>
+          <textarea id="letter-input" class="letter-textarea" maxlength="400" placeholder="${escapeHTML(theme.letterPlaceholder)}">${escapeHTML(appState.note.letter)}</textarea>
+        </section>
+
+        <!-- 5. 원클릭 선생님께 보내기 (자동 복사 & 설문지 제출) -->
+        <section class="stage-card" style="border-color: #FF9F1C; background: linear-gradient(135deg, #FFFBF0 0%, #FFF1F2 100%); text-align: center;">
+          <h2 style="font-size: 1.38rem; font-weight: 900;">📮 다 적었나요? 이제 선생님께 보내 볼까요!</h2>
+          <p style="font-size: 0.98rem; font-weight: 700; color: #4F566B; line-height: 1.6;">
+            아래 <strong>[선생님께 보내기]</strong> 버튼을 누르면 내 기록이 <strong>자동으로 복사</strong>돼요!<br>
+            이어서 나오는 설문지 버튼을 눌러 <strong>붙여넣기 → 제출</strong>하면 끝!
+          </p>
+          <div class="row" style="justify-content: center; margin-top: 8px; gap: 14px;">
+            <button id="btn-submit-to-teacher" class="submit-hero-btn">🚀 선생님께 보내기 (제출하기)</button>
+            <button id="btn-student-save-png" class="purple-btn">📸 내 기억 카드 사진 간직하기</button>
+          </div>
+        </section>
+
+        <div class="utility-bar">
+          <div class="row">
+            <button id="btn-reset-note" class="text-btn">🔄 새로 쓰기</button>
+          </div>
+          <button id="btn-print-student" class="text-btn">🖨️ A4 인쇄하기</button>
+        </div>
+      `;
+
+      document.getElementById('btn-back-write').addEventListener('click', () => {
+        SoundFX.playClick();
+        const firstEmpty = appState.note.text.findIndex(t => !t.trim());
+        appState.step = firstEmpty >= 0 ? firstEmpty : 0;
+        saveSession();
+        render();
+      });
+
+      document.querySelectorAll('[data-edit-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.step = Number(btn.dataset.editQ);
+          saveSession();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-allow-idx]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          SoundFX.playClick();
+          appState.note.allow[Number(chk.dataset.allowIdx)] = chk.checked;
+          appState.note.stamp = Date.now();
+          saveSession();
+          render();
+        });
+      });
+
+      const toggleAllBtn = document.getElementById('btn-toggle-all-allow');
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const nextVal = !allChecked;
+          appState.note.text.forEach((s, i) => {
+            appState.note.allow[i] = Boolean(s.trim()) && nextVal;
+          });
+          appState.note.stamp = Date.now();
+          saveSession();
+          render();
+        });
+      }
+
+      // 닮은 동물/캐릭터 선택
+      document.querySelectorAll('[data-animal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const picked = btn.dataset.animal;
+          appState.note.animal = appState.note.animal === picked ? '' : picked;
+          appState.note.stamp = Date.now();
+          saveSession();
+          render();
+        });
+      });
+
+      document.getElementById('animal-reason-input').addEventListener('input', (e) => {
+        appState.note.animalReason = e.target.value;
+        appState.note.stamp = Date.now();
+        saveSession();
+      });
+
+      document.querySelectorAll('[data-tag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tag;
+          if (appState.note.tags.includes(id)) {
+            SoundFX.playClick();
+            appState.note.tags = appState.note.tags.filter(t => t !== id);
+          } else if (appState.note.tags.length < 3) {
+            SoundFX.playStep();
+            appState.note.tags.push(id);
+          } else {
+            showToast('💡 3개까지 고를 수 있어요! 고른 낱말을 다시 누르면 취소돼요.');
+            return;
+          }
+          appState.note.stamp = Date.now();
+          saveSession();
+          render();
+        });
+      });
+
+      document.getElementById('letter-input').addEventListener('input', (e) => {
+        appState.note.letter = e.target.value;
+        appState.note.stamp = Date.now();
+        saveSession();
+      });
+
+      // 원클릭 선생님께 보내기 (자동 복사 + 설문지 이동 모달)
+      document.getElementById('btn-submit-to-teacher').addEventListener('click', () => {
+        if (!hasAnyContent(appState.note)) {
+          showToast('✏️ 질문에 답을 적거나 낱말을 하나 이상 골라 주세요!');
+          return;
+        }
+        const safeNote = validateNote(appState.note);
+        const payload = JSON.stringify(safeNote);
+        copyTextSafe(payload, '✅ 내 기록이 자동으로 복사되었어요!');
+        SoundFX.playFanfare();
+        launchConfetti();
+
+        const targetUrl = (cfg.only ? cfg.submitUrl : (appState.realWork.submitUrl || cfg.submitUrl) || '').trim();
+        openModal('🎉 복사 완료! 이제 설문지에 보내요', `
+          <div style="background:#F0FDF4; border:2px solid #86EFAC; border-radius:16px; padding:16px; text-align:center;">
+            <div style="font-size:2.4rem; margin-bottom:6px;">✅</div>
+            <div style="font-size:1.12rem; font-weight:900; color:#166534;">내 기록이 자동으로 복사되었어요!</div>
+          </div>
+          <div style="background:#FFFBF0; border:2px solid #FFE4B5; border-radius:16px; padding:16px; font-size:0.96rem; font-weight:800; color:#4F566B; line-height:1.7;">
+            1️⃣ 아래 <strong>[설문지에 보내기]</strong> 버튼을 눌러요.<br>
+            2️⃣ 설문지 입력 칸을 길게 눌러 <strong>[붙여넣기]</strong> 해요.<br>
+            3️⃣ <strong>[제출]</strong> 버튼을 누르면 선생님께 도착 완료!
+          </div>
+          ${targetUrl
+            ? `<button id="btn-open-survey" class="submit-hero-btn" style="width:100%;">📮 설문지에 보내기 (바로 열기) ↗</button>`
+            : `<div style="background:#FEF3C7; border:2px solid #FCD34D; border-radius:12px; padding:12px; font-size:0.9rem; font-weight:800; color:#92400E; text-align:center;">
+                💡 선생님이 알려 주신 설문지나 채팅방에 바로 <strong>[붙여넣기]</strong> 해서 보내 주세요!<br>
+                <span style="font-size:0.82rem; font-weight:700;">(선생님 공간 1단계에 구글 설문지 주소를 넣으면 바로 열기 버튼이 생겨요)</span>
+               </div>`
+          }
+          <div class="row" style="justify-content: center;">
+            <button id="btn-recopy-code" class="outline-btn" style="font-size:0.88rem; padding:8px 16px;">📋 혹시 풀렸나요? 다시 복사하기</button>
+          </div>
+        `);
+
+        const openSurveyBtn = document.getElementById('btn-open-survey');
+        if (openSurveyBtn) {
+          openSurveyBtn.addEventListener('click', () => {
+            SoundFX.playClick();
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          });
+        }
+        document.getElementById('btn-recopy-code').addEventListener('click', () => {
+          SoundFX.playClick();
+          copyTextSafe(payload, '📋 다시 복사했어요! 설문지에 붙여넣어 주세요.');
+        });
+      });
+
+      document.getElementById('btn-student-save-png').addEventListener('click', () => {
+        if (!hasAnyContent(appState.note)) {
+          showToast('✏️ 질문에 답을 적거나 낱말을 하나 이상 골라 주세요!');
+          return;
+        }
+        downloadStudentCardPNG();
+      });
+
+      document.getElementById('btn-print-student').addEventListener('click', () => {
+        SoundFX.playClick();
+        window.print();
+      });
+
+      bindStudentUtilityButtons();
+    }
+
+    function bindStudentUtilityButtons() {
+      const btnReset = document.getElementById('btn-reset-note');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          SoundFX.playClick();
+          if (hasAnyContent(appState.note)) {
+            openConfirm('🔄 새로 쓸까요?', '지금 이 화면에 적은 내용이 모두 지워져요.', () => {
+              appState.note = createEmptyNote();
+              appState.step = 0;
+              try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+              render();
+              showToast('✨ 깨끗한 새 기록장을 열었어요!');
+            }, '새로 쓰기');
+          } else {
+            appState.note = createEmptyNote();
+            appState.step = 0;
+            render();
+          }
+        });
+      }
+    }
+
+    /* =========================================================
+       9. 학생용 개인 기억 카드 PNG 저장 (Canvas)
+       ========================================================= */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxW, maxLines = 3) {
+      const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+      const lines = [];
+      let curr = '';
+      for (const word of words) {
+        const test = curr ? curr + ' ' + word : word;
+        if (ctx.measureText(test).width > maxW && curr) {
+          lines.push(curr);
+          curr = word;
+          if (lines.length >= maxLines) {
+            lines[lines.length - 1] += '…';
+            return lines;
+          }
+        } else {
+          curr = test;
+        }
+      }
+      if (curr) lines.push(curr);
+      return lines;
+    }
+
+    function downloadStudentCardPNG() {
+      const theme = getTheme();
+      const questions = getQuestions();
+      const tags = getTags();
+      const W = 1080, H = 1440;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const font = "'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#FFFBF0');
+      bg.addColorStop(1, '#EBF7FF');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundRect(ctx, 42, 42, W - 84, H - 84, 36);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#FFD166';
+      ctx.stroke();
+
+      // 헤더 배너
+      drawRoundRect(ctx, 68, 68, W - 136, 150, 26);
+      const hg = ctx.createLinearGradient(68, 68, W - 68, 218);
+      hg.addColorStop(0, '#FF9F1C');
+      hg.addColorStop(1, '#2EC4B6');
+      ctx.fillStyle = hg;
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `900 42px ${font}`;
+      ctx.fillText(`🦉 우리 반 ${theme.appTitle}`, W / 2, 134);
+      ctx.font = `800 26px ${font}`;
+      ctx.fillStyle = '#FFFBEB';
+      const sub = [cfg.group || '3학년 우리 반', cfg.name].filter(Boolean).join(' · ');
+      ctx.fillText(`✨ ${sub} 나의 기억 카드 ✨`, W / 2, 184);
+
+      // 닮은 동물 별명 & 고른 낱말
+      let y = 246;
+      if (appState.note.animal) {
+        const ani = ANIMALS.find(a => a.id === appState.note.animal);
+        drawRoundRect(ctx, 74, y, W - 148, 92, 20);
+        ctx.fillStyle = '#E6FBF8';
+        ctx.fill();
+        ctx.fillStyle = '#0F766E';
+        ctx.font = `900 25px ${font}`;
+        const label = `🐾 닮은 캐릭터: ${ani ? ani.emoji : ''} ${appState.note.animal}${appState.note.animalReason ? ' — ' + appState.note.animalReason : ''}`;
+        ctx.fillText(label.slice(0, 42), W / 2, y + 54);
+        y += 110;
+      }
+
+      if (appState.note.tags.length) {
+        drawRoundRect(ctx, 74, y, W - 148, 80, 20);
+        ctx.fillStyle = '#FFF4E0';
+        ctx.fill();
+        ctx.fillStyle = '#9A4D00';
+        ctx.font = `900 25px ${font}`;
+        const tagLine = appState.note.tags.map(id => {
+          const found = tags.find(t => t.id === id);
+          return `${found ? found.emoji : '✨'} #${id}`;
+        }).join('    ');
+        ctx.fillText(tagLine, W / 2, y + 48);
+        y += 98;
+      }
+
+      // 작성한 답변 카드 표시
+      ctx.textAlign = 'left';
+      const answered = questions.map((q, i) => ({ q, txt: appState.note.text[i].trim() })).filter(x => x.txt);
+      const shown = answered.slice(0, 5);
+      shown.forEach(item => {
+        ctx.font = `700 24px ${font}`;
+        const lines = wrapCanvasLines(ctx, item.txt, W - 210, 2);
+        const boxH = 66 + lines.length * 36;
+        if (y + boxH > H - 115) return;
+
+        drawRoundRect(ctx, 74, y, W - 148, boxH, 20);
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFE4B5';
+        ctx.stroke();
+
+        ctx.fillStyle = '#E08200';
+        ctx.font = `900 24px ${font}`;
+        ctx.fillText(`${item.q.emoji} ${item.q.short}`, 104, y + 40);
+
+        ctx.fillStyle = '#222538';
+        ctx.font = `700 24px ${font}`;
+        lines.forEach((ln, li) => {
+          ctx.fillText(ln, 104, y + 80 + li * 36);
+        });
+        y += boxH + 14;
+      });
+
+      const today = new Date();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = `700 22px ${font}`;
+      ctx.fillText(`📅 ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일  |  우리 반 배움 놀이터`, W / 2, H - 72);
+
+      const link = document.createElement('a');
+      link.download = `${theme.appTitle.replace(/\s+/g, '_')}_내기억카드.png`;
+      link.href = cv.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      SoundFX.playShutter();
+      showToast('📸 내 기억 카드가 사진(PNG)으로 저장되었어요!');
+    }
+
+    /* =========================================================
+       10. 선생님 공간 렌더링 (3단계: 모으기 / 고르기 / 자료 만들기)
+       ========================================================= */
+    function getCollectedSummary() {
+      const work = currentWork();
+      const questions = getQuestions();
+      const tags = getTags();
+
+      const sections = questions.map((q, i) => {
+        const items = work.notes
+          .filter(n => n.allow[i] && work.picked[refKey(n, i)])
+          .map(n => ({
+            id: n.id,
+            txt: (work.edits[refKey(n, i)] ?? n.text[i]).trim().replace(/\s+/g, ' ')
+          }))
+          .filter(v => v.txt);
+        items.sort((a, b) => Number(b.id === work.stars[i]) - Number(a.id === work.stars[i]));
+        return { i, q, items: items.map(v => v.txt) };
+      }).filter(s => s.items.length > 0);
+
+      const votes = tags.map(t => ({
+        tag: t,
+        count: work.notes.filter(n => n.tags.includes(t.id)).length
+      })).filter(v => v.count > 0).sort((a, b) => b.count - a.count);
+
+      const animals = work.notes
+        .filter(n => n.animal && n.animal.trim())
+        .map(n => ({
+          animal: n.animal,
+          emoji: (ANIMALS.find(a => a.id === n.animal) || { emoji: '🐾' }).emoji,
+          reason: (n.animalReason || '').trim()
+        }));
+
+      return {
+        group: work.group.trim() || '3학년 우리 반',
+        name: work.name.trim(),
+        sections,
+        votes,
+        animals,
+        tagResponders: work.notes.filter(n => n.tags.length > 0).length,
+        totalSelected: sections.reduce((sum, s) => sum + s.items.length, 0)
+      };
+    }
+
+    function renderTeacherMode() {
+      const work = currentWork();
+      appRoot.innerHTML = `
+        <div class="row-between" style="padding: 4px 2px;">
+          <div>
+            <h1 style="font-size: 1.7rem; font-weight: 900;">⚙️ 선생님 공간</h1>
+            <p style="font-size: 0.96rem; font-weight: 700; color: #4F566B; margin-top: 4px;">학생들의 기억을 모아 새 학기 소개 포스터와 전자칠판 발표 자료를 만들어요.</p>
+          </div>
+          ${appState.isDemo
+            ? `<button id="btn-end-demo" class="danger-btn">✖ 예시 체험 끝내기</button>`
+            : `<button id="btn-start-demo" class="secondary-btn" style="padding: 10px 20px; font-size: 0.96rem;">✨ 예시 데이터로 체험하기</button>`
+          }
+        </div>
+
+        ${appState.isDemo ? `
+          <div class="demo-banner">
+            <span>🌟 현재 <strong>‘3학년 햇살반’ 예시 데이터</strong>로 체험 중이에요. (실제 학급 데이터와는 따로 관리돼요)</span>
+          </div>
+        ` : ''}
+
+        <div class="teacher-tabs">
+          <button class="teacher-tab-btn ${appState.teacherTab === 0 ? 'active' : ''}" data-ttab="0">1️⃣ 답변 모으기 (${work.notes.length})</button>
+          <button class="teacher-tab-btn ${appState.teacherTab === 1 ? 'active' : ''}" data-ttab="1">2️⃣ 내용 고르기</button>
+          <button class="teacher-tab-btn ${appState.teacherTab === 2 ? 'active' : ''}" data-ttab="2">3️⃣ 자료 만들기</button>
+        </div>
+
+        <div id="teacher-workspace" style="display:flex; flex-direction:column; gap:18px;"></div>
+
+        ${!appState.isDemo ? `
+          <div class="utility-bar">
+            <div class="row">
+              <button id="btn-work-backup" class="text-btn" style="color:#0F766E;">💾 작업 전체 저장</button>
+              <button id="btn-work-restore" class="text-btn">📂 작업 불러오기</button>
+            </div>
+            <button id="btn-work-wipe" class="text-btn" style="color:#BE123C;">🗑️ 작업 초기화</button>
+          </div>
+        ` : ''}
+      `;
+
+      document.querySelectorAll('[data-ttab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.teacherTab = Number(btn.dataset.ttab);
+          render();
+        });
+      });
+
+      const btnStartDemo = document.getElementById('btn-start-demo');
+      if (btnStartDemo) {
+        btnStartDemo.addEventListener('click', () => {
+          SoundFX.playStep();
+          appState.demoWork = buildDemoWork();
+          appState.isDemo = true;
+          appState.teacherTab = 2;
+          render();
+          showToast('✨ 예시 데이터로 완성된 포스터와 발표 화면을 체험해 보세요!');
+        });
+      }
+
+      const btnEndDemo = document.getElementById('btn-end-demo');
+      if (btnEndDemo) {
+        btnEndDemo.addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.isDemo = false;
+          appState.teacherTab = 0;
+          render();
+        });
+      }
+
+      if (!appState.isDemo) {
+        document.getElementById('btn-work-backup').addEventListener('click', () => {
+          SoundFX.playClick();
+          downloadBlob(new Blob([JSON.stringify(appState.realWork, null, 2)], { type: 'application/json' }), '선생님전용_기억노트작업백업.json');
+          showToast('💾 선생님 작업 파일을 저장했어요! (비밀 편지 포함)');
+        });
+
+        document.getElementById('btn-work-restore').addEventListener('click', () => {
+          SoundFX.playClick();
+          pickFiles(false, async ([file]) => {
+            try {
+              const data = JSON.parse(await file.text());
+              if (!data || !Array.isArray(data.notes)) throw new Error();
+              appState.realWork = Object.assign(createBlankWork(), data);
+              appState.teacherTab = 0;
+              render();
+              showToast('📂 저장했던 작업을 불러왔어요!');
+            } catch (e) {
+              showToast('⚠️ 선생님 작업 백업 JSON 파일이 맞는지 확인해 주세요.');
+            }
+          });
+        });
+
+        document.getElementById('btn-work-wipe').addEventListener('click', () => {
+          SoundFX.playClick();
+          openConfirm('🗑️ 작업을 초기화할까요?', '모아둔 모든 학생 답변과 편집 내용이 비워져요.', () => {
+            appState.realWork = createBlankWork();
+            appState.teacherTab = 0;
+            render();
+            showToast('✨ 선생님 공간을 초기화했어요.');
+          }, '초기화');
+        });
+      }
+
+      if (appState.teacherTab === 0) renderTeacherCollect();
+      else if (appState.teacherTab === 1) renderTeacherChoose();
+      else renderTeacherResults();
+    }
+
+    function renderTeacherCollect() {
+      const work = currentWork();
+      const ws = document.getElementById('teacher-workspace');
+      ws.innerHTML = `
+        <section class="stage-card">
+          <div class="row-between">
+            <h2 style="font-size: 1.2rem; font-weight: 900;">🏫 학급 설정 · 활동 버전 · 설문지 연동</h2>
+            ${appState.isDemo ? '' : `<button id="btn-export-student" class="secondary-btn" style="padding: 9px 18px; font-size: 0.92rem;">📄 학생용 HTML 저장</button>`}
+          </div>
+
+          <!-- 활동 버전 선택 -->
+          <div style="background:#FFFBF0; border:2px solid #FFE4B5; border-radius:14px; padding:12px 16px;">
+            <div style="font-size:0.88rem; font-weight:900; color:#9A4D00; margin-bottom:8px;">✨ 활동 버전 고르기 (학기 초 / 학기 말 모두 활용!)</div>
+            <div class="row">
+              <button type="button" id="btn-theme-teacher" class="${work.theme !== 'self' ? 'primary-btn' : 'outline-btn'}" style="padding: 9px 18px; font-size: 0.94rem;">🦉 선생님 사용 설명서 (학기 말)</button>
+              <button type="button" id="btn-theme-self" class="${work.theme === 'self' ? 'primary-btn' : 'outline-btn'}" style="padding: 9px 18px; font-size: 0.94rem;">🌱 나 사용 설명서 (학기 초 관계 맺기)</button>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <label class="field-label">학급 이름
+              <input id="inp-group" class="text-input" maxlength="24" placeholder="예: 3학년 2반" value="${escapeHTML(work.group)}">
+            </label>
+            <label class="field-label">선생님 이름
+              <input id="inp-name" class="text-input" maxlength="16" placeholder="예: 하늘 선생님" value="${escapeHTML(work.name)}">
+            </label>
+          </div>
+
+          <!-- 원클릭 제출용 구글 설문지 주소 -->
+          <label class="field-label">📮 학생 제출용 구글 설문지(또는 패들렛) 링크 (연결 완료! 학생 화면에 바로 열기 버튼이 나타납니다)
+            <input id="inp-submit-url" class="text-input" placeholder="예: https://forms.gle/..." value="${escapeHTML(work.submitUrl || '')}">
+          </label>
+
+          ${work.editUrl ? `
+            <div class="row-between" style="background:#F0FDF4; border:2px solid #86EFAC; border-radius:14px; padding:12px 16px;">
+              <span style="font-size:0.9rem; font-weight:800; color:#166534;">✅ 선생님 구글 설문지가 연결되어 있어요! 응답을 모아볼까요?</span>
+              <button type="button" id="btn-open-form-edit" class="outline-btn" style="border-color:#22C55E; color:#15803D; padding:7px 14px; font-size:0.88rem;">📊 설문지 응답 확인 열기 ↗</button>
+            </div>
+          ` : ''}
+
+          <p style="font-size:0.86rem; font-weight:700; color:#64748B;">
+            💡 꿀팁: 설문지 응답 탭 → <strong>[Sheets에 연결]</strong>에서 학생 응답 열(B열)을 통째로 복사해 아래 <strong>[답변 코드 여러 개 붙여넣기]</strong>에 넣으면 1초 만에 모든 학생 기록이 모입니다!
+          </p>
+        </section>
+
+        <section class="stage-card sky-border">
+          <div class="row-between">
+            <h2 style="font-size: 1.2rem; font-weight: 900;">📥 받은 학생 답변 <span style="color:#0369A1;">${work.notes.length}개</span></h2>
+            ${work.notes.length ? `<button id="btn-next-choose" class="primary-btn" style="padding: 9px 20px; font-size: 0.96rem;">2단계 내용 고르기 ➡</button>` : ''}
+          </div>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #4F566B;">구글 설문지 응답에서 복사한 답변 코드 여러 줄을 한 번에 붙여넣거나 JSON 파일을 끌어다 놓으세요.</p>
+
+          ${appState.isDemo ? '' : `
+            <div id="dropzone" class="dropzone">
+              <div style="font-size: 2.5rem;">📋</div>
+              <div style="font-size: 1.05rem; font-weight: 900; color: #0369A1;">설문지에서 복사한 학생 답변 코드를 붙여넣으세요!</div>
+              <div class="row" style="justify-content: center;">
+                <button id="btn-paste-code" class="primary-btn" style="padding: 10px 22px; font-size: 0.96rem;">📋 답변 코드 여러 개 붙여넣기</button>
+                <button id="btn-pick-json" class="outline-btn">📁 JSON 파일 선택</button>
+              </div>
+            </div>
+          `}
+
+          ${work.notes.length ? `
+            <details class="private-details">
+              <summary>📋 불러온 학생 기록 목록 보기 (${work.notes.length}명)</summary>
+              <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                ${work.notes.map((n, idx) => `
+                  <div class="row-between" style="padding: 8px 12px; background:#FFFFFF; border-radius:10px; border:1px solid #E2E8F0;">
+                    <span style="font-size: 0.92rem; font-weight: 800;">기록 ${idx + 1} <span style="color:#64748B; font-weight:600;">(${n.id.slice(-6)} · 답변 ${countFilled(n)}개 · 낱말 ${n.tags.length}개${n.animal ? ' · ' + n.animal : ''})</span></span>
+                    ${appState.isDemo ? '' : `<button class="danger-btn" data-del-note="${idx}" style="padding:4px 10px; font-size:0.82rem;">삭제</button>`}
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          ` : ''}
+        </section>
+      `;
+
+      document.getElementById('btn-theme-teacher').addEventListener('click', () => {
+        SoundFX.playClick();
+        work.theme = 'teacher';
+        render();
+        showToast('🦉 [선생님 사용 설명서] 버전으로 바꿨어요!');
+      });
+      document.getElementById('btn-theme-self').addEventListener('click', () => {
+        SoundFX.playClick();
+        work.theme = 'self';
+        render();
+        showToast('🌱 [나 사용 설명서] 버전으로 바꿨어요!');
+      });
+
+      document.getElementById('inp-group').addEventListener('input', (e) => { work.group = e.target.value; });
+      document.getElementById('inp-name').addEventListener('input', (e) => { work.name = e.target.value; });
+      document.getElementById('inp-submit-url').addEventListener('input', (e) => { work.submitUrl = e.target.value; });
+
+      const btnOpenEdit = document.getElementById('btn-open-form-edit');
+      if (btnOpenEdit) {
+        btnOpenEdit.addEventListener('click', () => {
+          SoundFX.playClick();
+          window.open(work.editUrl, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      const btnNext = document.getElementById('btn-next-choose');
+      if (btnNext) btnNext.addEventListener('click', () => { SoundFX.playStep(); appState.teacherTab = 1; render(); });
+
+      if (!appState.isDemo) {
+        document.getElementById('btn-export-student').addEventListener('click', () => {
+          SoundFX.playClick();
+          const meta = JSON.stringify({
+            only: true,
+            group: work.group.trim(),
+            name: work.name.trim(),
+            theme: work.theme || 'teacher',
+            submitUrl: (work.submitUrl || '').trim(),
+            editUrl: '',
+            id: uid()
+          }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+          const html = baseHtmlSnapshot.replace(/(<script type="application\/json" id="app-settings">)[^<]*/, (_, s) => s + meta);
+          const fname = `${work.theme === 'self' ? '나_사용_설명서' : '선생님_사용_설명서'}_학생용.html`;
+          downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+          showToast(`📄 ${fname} 파일을 저장했어요! (제출 설문지 링크 포함)`);
+        });
+
+        const dz = document.getElementById('dropzone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('over');
+          if (e.dataTransfer.files.length) importStudentItems([...e.dataTransfer.files], false);
+        });
+
+        document.getElementById('btn-pick-json').addEventListener('click', () => {
+          SoundFX.playClick();
+          pickFiles(true, (files) => importStudentItems(files, false));
+        });
+
+        document.getElementById('btn-paste-code').addEventListener('click', () => {
+          SoundFX.playClick();
+          openModal('📋 학생 답변 코드 붙여넣기', `
+            <p style="font-size:0.94rem; font-weight:700; color:#4F566B;">학생이 복사해 보낸 답변 코드를 붙여넣으세요. 여러 명이라면 한 줄에 한 명씩 넣어 주세요.</p>
+            <textarea id="paste-box" class="text-input" rows="6" placeholder='{"format":"play-teacher-manual-1",...}'></textarea>
+            <div class="row" style="justify-content: flex-end;">
+              <button id="btn-do-paste" class="primary-btn" style="padding: 10px 22px; font-size: 0.96rem;">➕ 답변 추가하기</button>
+            </div>
+          `);
+          document.getElementById('btn-do-paste').addEventListener('click', () => {
+            const raw = document.getElementById('paste-box').value.trim();
+            if (!raw) return;
+            let lines = [];
+            try { JSON.parse(raw); lines = [raw]; }
+            catch (e) { lines = raw.split(/\r?\n/).filter(s => s.trim()); }
+            closeModal();
+            importStudentItems(lines, true);
+          });
+        });
+
+        document.querySelectorAll('[data-del-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delNote);
+            work.notes.splice(idx, 1);
+            SoundFX.playClick();
+            render();
+            showToast('🗑️ 기록을 삭제했어요.');
+          });
+        });
+      }
+    }
+
+    async function importStudentItems(items, isRawString) {
+      const work = appState.realWork;
+      let added = 0, updated = 0, failed = 0;
+      for (const item of items) {
+        try {
+          const text = isRawString ? item : await item.text();
+          const note = validateNote(JSON.parse(text.trim()));
+          const existIdx = work.notes.findIndex(n => n.id === note.id);
+          if (existIdx < 0) {
+            work.notes.push(note);
+            added++;
+          } else {
+            work.notes[existIdx] = note;
+            updated++;
+          }
+        } catch (e) {
+          failed++;
+        }
+      }
+      SoundFX.playStep();
+      render();
+      const parts = [added ? `${added}개 추가` : '', updated ? `${updated}개 업데이트` : '', failed ? `실패 ${failed}개` : ''].filter(Boolean);
+      showToast(`📥 불러오기 완료: ${parts.join(' · ') || '변경 없음'}`);
+    }
+
+    function renderTeacherChoose() {
+      const work = currentWork();
+      const questions = getQuestions();
+      const ws = document.getElementById('teacher-workspace');
+      if (!work.notes.length) {
+        ws.innerHTML = `
+          <section class="stage-card" style="text-align:center; padding: 40px 20px;">
+            <div style="font-size:3rem;">📭</div>
+            <h2>아직 모은 학생 답변이 없어요</h2>
+            <p style="font-weight:700; color:#4F566B;">1단계에서 학생 답변 코드를 붙여넣거나, 오른쪽 위 [예시 데이터로 체험하기]를 눌러 보세요!</p>
+          </section>
+        `;
+        return;
+      }
+
+      const t = appState.teacherTopic;
+      const summary = getCollectedSummary();
+      const items = work.notes.map((n, idx) => ({ n, idx })).filter(({ n }) => t === 7 ? n.letter.trim() : n.text[t].trim());
+      const allowed = t === 7 ? [] : items.filter(({ n }) => n.allow[t]);
+      const privates = t === 7 ? items : items.filter(({ n }) => !n.allow[t]);
+      const allPicked = allowed.length > 0 && allowed.every(({ n }) => work.picked[refKey(n, t)]);
+
+      ws.innerHTML = `
+        <section class="stage-card">
+          <div class="row-between">
+            <h2 style="font-size: 1.25rem; font-weight: 900;">✅ 소개할 문장 고르기 <span style="color:#E08200;">${summary.totalSelected}개 선택됨</span></h2>
+            <button id="btn-go-results" class="primary-btn" style="padding: 9px 20px; font-size: 0.96rem;">3단계 자료 만들기 ➡</button>
+          </div>
+
+          <div class="filter-chips">
+            ${questions.map((q, i) => `
+              <button class="filter-chip ${t === i ? 'active' : ''}" data-topic="${i}">
+                ${q.emoji} ${q.short} (${work.notes.filter(n => n.text[i].trim()).length})
+              </button>
+            `).join('')}
+            <button class="filter-chip ${t === 7 ? 'active' : ''}" data-topic="7">
+              🔒 비밀 편지 (${work.notes.filter(n => n.letter.trim()).length})
+            </button>
+          </div>
+
+          <div class="row-between">
+            <h3 style="font-size: 1.15rem; font-weight: 900;">
+              ${t === 7 ? '🔒 선생님께만 전하는 비밀 편지' : `${questions[t].emoji} ${questions[t].title}`}
+            </h3>
+            ${allowed.length ? `<button id="btn-pick-all" class="text-btn" style="color:#0F766E;">${allPicked ? '☑ 이 질문 전체 해제' : '✅ 이 질문 모두 선택'}</button>` : ''}
+          </div>
+
+          ${allowed.map(({ n, idx }) => {
+            const k = refKey(n, t);
+            const isPicked = Boolean(work.picked[k]);
+            const isStarred = work.stars[t] === n.id;
+            const textVal = work.edits[k] ?? n.text[t];
+            return `
+              <div class="answer-pick-card ${isPicked ? 'chosen' : ''}">
+                <div class="row-between">
+                  <label style="display:inline-flex; align-items:center; gap:8px; font-weight:900; cursor:pointer;">
+                    <input type="checkbox" data-pick-note="${idx}" ${isPicked ? 'checked' : ''} style="width:18px; height:18px; accent-color:#FF9F1C;">
+                    학생 기록 ${idx + 1}
+                  </label>
+                  <div class="row">
+                    <button class="star-btn ${isStarred ? 'starred' : ''}" data-star-note="${idx}" title="포스터 대표 문장으로 지정">⭐</button>
+                    <button class="outline-btn" data-edit-note="${idx}" style="padding: 4px 12px; font-size: 0.84rem;">✏️ 다듬기</button>
+                  </div>
+                </div>
+                <div style="font-size: 1.02rem; font-weight: 700; line-height: 1.55; color: #222538; white-space: pre-wrap;">${escapeHTML(textVal)}</div>
+              </div>
+            `;
+          }).join('')}
+
+          ${!items.length ? `<p style="font-weight:700; color:#94A3B8; text-align:center; padding:18px;">이 주제에 작성된 답변이 아직 없어요.</p>` : ''}
+
+          ${privates.length ? `
+            <details class="private-details" ${t === 7 ? 'open' : ''}>
+              <summary>🔒 선생님만 읽는 ${t === 7 ? '비밀 편지' : '비공개 답변'} (${privates.length}개 · 소개 자료에 포함되지 않음)</summary>
+              <div style="margin-top: 10px; display:flex; flex-direction:column; gap:8px;">
+                ${privates.map(({ n, idx }) => `
+                  <div class="quote-box" style="margin:0; background:#FFFFFF;">
+                    <div style="font-size:0.84rem; color:#BE123C; margin-bottom:4px;">기록 ${idx + 1}</div>
+                    ${escapeHTML(t === 7 ? n.letter : n.text[t])}
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          ` : ''}
+        </section>
+      `;
+
+      document.getElementById('btn-go-results').addEventListener('click', () => {
+        SoundFX.playStep();
+        appState.teacherTab = 2;
+        render();
+      });
+
+      document.querySelectorAll('[data-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.teacherTopic = Number(btn.dataset.topic);
+          renderTeacherChoose();
+        });
+      });
+
+      const btnPickAll = document.getElementById('btn-pick-all');
+      if (btnPickAll) {
+        btnPickAll.addEventListener('click', () => {
+          SoundFX.playClick();
+          const next = !allPicked;
+          allowed.forEach(({ n }) => { work.picked[refKey(n, t)] = next; });
+          if (!next) delete work.stars[t];
+          renderTeacherChoose();
+        });
+      }
+
+      document.querySelectorAll('[data-pick-note]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          SoundFX.playClick();
+          const n = work.notes[Number(chk.dataset.pickNote)];
+          work.picked[refKey(n, t)] = chk.checked;
+          if (!chk.checked && work.stars[t] === n.id) delete work.stars[t];
+          renderTeacherChoose();
+        });
+      });
+
+      document.querySelectorAll('[data-star-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playStep();
+          const n = work.notes[Number(btn.dataset.starNote)];
+          if (work.stars[t] === n.id) {
+            delete work.stars[t];
+          } else {
+            work.stars[t] = n.id;
+            work.picked[refKey(n, t)] = true;
+          }
+          renderTeacherChoose();
+        });
+      });
+
+      document.querySelectorAll('[data-edit-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const idx = Number(btn.dataset.editNote);
+          const n = work.notes[idx];
+          const k = refKey(n, t);
+          openModal('✏️ 소개 문장 다듬기 (실명·오타 수정)', `
+            <div style="font-size:0.88rem; font-weight:800; color:#64748B;">학생 원문 (원본은 그대로 보관돼요):</div>
+            <div class="quote-box" style="margin:0;">${escapeHTML(n.text[t])}</div>
+            <textarea id="edit-ta" class="text-input" rows="4" maxlength="240">${escapeHTML(work.edits[k] ?? n.text[t])}</textarea>
+            <div class="row" style="justify-content: flex-end;">
+              <button id="btn-edit-orig" class="outline-btn">원문 되돌리기</button>
+              <button id="btn-edit-save" class="primary-btn" style="padding: 10px 22px; font-size: 0.96rem;">💾 적용하기</button>
+            </div>
+          `);
+          document.getElementById('btn-edit-orig').addEventListener('click', () => {
+            document.getElementById('edit-ta').value = n.text[t];
+          });
+          document.getElementById('btn-edit-save').addEventListener('click', () => {
+            const val = document.getElementById('edit-ta').value.trim();
+            if (!val) return;
+            work.edits[k] = val;
+            SoundFX.playClick();
+            closeModal();
+            renderTeacherChoose();
+          });
+        });
+      });
+    }
+
+    /* =========================================================
+       11. 선생님 공간 3단계: 인포그래픽 포스터(PNG) & 전자칠판 발표 모드
+       ========================================================= */
+    function renderClassPosterCanvas(summary, showAll) {
+      const theme = getTheme();
+      const W = 1440;
+      const font = "'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      const tmpCtx = document.createElement('canvas').getContext('2d');
+
+      // 높이 사전 계산
+      let y = 310;
+      const chartH = summary.votes.length ? 120 + Math.ceil(summary.votes.length / 3) * 68 : 0;
+      if (chartH) y += chartH + 26;
+
+      const animalShow = summary.animals.slice(0, 4);
+      const animalH = animalShow.length ? 110 + animalShow.length * 54 : 0;
+      if (animalH) y += animalH + 26;
+
+      const cardBlocks = summary.sections.map(sec => {
+        const list = showAll ? sec.items : sec.items.slice(0, 1);
+        tmpCtx.font = `700 30px ${font}`;
+        const wrappedList = list.map(txt => wrapCanvasLines(tmpCtx, txt, W - 260, 4));
+        const bodyH = wrappedList.reduce((acc, lines) => acc + lines.length * 46 + 24, 0);
+        const h = Math.max(195, 112 + bodyH);
+        const block = { sec, wrappedList, y, h };
+        y += h + 24;
+        return block;
+      });
+
+      const H = Math.max(900, y + 85);
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+
+      // 파스텔 배경
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#FFFBF0');
+      bg.addColorStop(1, '#EBF7FF');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 상단 헤더 배너
+      drawRoundRect(ctx, 64, 52, W - 128, 220, 34);
+      const hg = ctx.createLinearGradient(64, 52, W - 64, 272);
+      hg.addColorStop(0, '#FF9F1C');
+      hg.addColorStop(1, '#2EC4B6');
+      ctx.fillStyle = hg;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFBEB';
+      ctx.font = `800 32px ${font}`;
+      ctx.fillText(`🏫 ${summary.group} 친구들이 직접 쓴`, 112, 114);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `900 70px ${font}`;
+      ctx.fillText(theme.posterMain, 110, 194);
+
+      ctx.fillStyle = '#FEF3C7';
+      ctx.font = `800 30px ${font}`;
+      ctx.fillText(summary.name ? `✨ ${summary.name} 함께하기` : theme.posterSub, 112, 246);
+
+      // 낱말 그래프 카드
+      let currY = 310;
+      if (chartH) {
+        const cy = currY;
+        drawRoundRect(ctx, 64, cy, W - 128, chartH, 30);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.stroke();
+
+        ctx.fillStyle = '#0369A1';
+        ctx.font = `900 36px ${font}`;
+        ctx.fillText(`✨ ${theme.tagTitle}`, 108, cy + 62);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#64748B';
+        ctx.font = `700 24px ${font}`;
+        ctx.fillText(`${summary.tagResponders}명 참여 (1인 최대 3개)`, W - 108, cy + 60);
+
+        ctx.textAlign = 'left';
+        const barColors = ['#FF9F1C', '#2EC4B6', '#4EA8DE', '#FF6B6B', '#8B5CF6'];
+        summary.votes.forEach((v, idx) => {
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          const bx = 108 + col * 415;
+          const by = cy + 122 + row * 66;
+          ctx.fillStyle = '#222538';
+          ctx.font = `800 25px ${font}`;
+          ctx.fillText(`${v.tag.emoji} ${v.tag.id}`, bx, by + 18);
+
+          drawRoundRect(ctx, bx + 175, by - 4, 150, 26, 13);
+          ctx.fillStyle = '#F1F5F9';
+          ctx.fill();
+
+          const fillW = Math.max(20, Math.round((v.count / Math.max(1, summary.tagResponders)) * 150));
+          drawRoundRect(ctx, bx + 175, by - 4, fillW, 26, 13);
+          ctx.fillStyle = barColors[idx % barColors.length];
+          ctx.fill();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `800 24px ${font}`;
+          ctx.fillText(`${v.count}명`, bx + 338, by + 18);
+        });
+        currY += chartH + 26;
+      }
+
+      // 닮은 동물·캐릭터 별명 카드
+      if (animalH) {
+        const ay = currY;
+        drawRoundRect(ctx, 64, ay, W - 128, animalH, 30);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#99F6E4';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F766E';
+        ctx.font = `900 36px ${font}`;
+        ctx.fillText(`🐾 ${theme.animalTitle}`, 108, ay + 62);
+
+        animalShow.forEach((a, idx) => {
+          const rowY = ay + 122 + idx * 54;
+          ctx.fillStyle = '#222538';
+          ctx.font = `800 28px ${font}`;
+          const line = `${a.emoji} ${a.animal}${a.reason ? ' : ' + a.reason : ''}`;
+          ctx.fillText(line.slice(0, 56), 112, rowY);
+        });
+      }
+
+      // 주제별 답변 카드
+      cardBlocks.forEach(({ sec, wrappedList, y: cy, h }) => {
+        drawRoundRect(ctx, 64, cy, W - 128, h, 30);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFE4B5';
+        ctx.stroke();
+
+        // 상단 띠
+        drawRoundRect(ctx, 80, cy + 16, W - 160, 74, 20);
+        ctx.fillStyle = sec.q.color;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#222538';
+        ctx.font = `900 34px ${font}`;
+        ctx.fillText(`${sec.q.emoji} ${sec.q.posterTitle}`, 110, cy + 65);
+
+        let ty = cy + 132;
+        ctx.font = `700 30px ${font}`;
+        wrappedList.forEach(lines => {
+          ctx.fillStyle = '#FF9F1C';
+          ctx.fillText('●', 110, ty);
+          ctx.fillStyle = '#222538';
+          lines.forEach(ln => {
+            ctx.fillText(ln, 148, ty);
+            ty += 46;
+          });
+          ty += 22;
+        });
+      });
+
+      // 하단 푸터
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = `800 26px ${font}`;
+      ctx.fillText(`🏫 3학년 우리 반 배움 놀이터 · ${theme.appTitle}`, W / 2, H - 36);
+
+      return cv;
+    }
+
+    function buildSlideDeck(summary) {
+      const deck = [{ kind: 'cover', group: summary.group, name: summary.name }];
+      if (summary.votes.length) deck.push({ kind: 'chart', votes: summary.votes, responders: summary.tagResponders });
+      if (summary.animals.length) deck.push({ kind: 'animals', animals: summary.animals.slice(0, 4) });
+      summary.sections.forEach(sec => {
+        for (let i = 0; i < sec.items.length; i += 2) {
+          deck.push({ kind: 'topic', sec, items: sec.items.slice(i, i + 2) });
+        }
+      });
+      deck.push({ kind: 'end', group: summary.group });
+      return deck;
+    }
+
+    function renderSlideCanvas(slide) {
+      const theme = getTheme();
+      const W = 1280, H = 720;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const font = "'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#FFFBF0');
+      bg.addColorStop(1, '#EBF7FF');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      if (slide.kind === 'cover') {
+        drawRoundRect(ctx, 80, 90, W - 160, H - 180, 40);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#FF9F1C';
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#2EC4B6';
+        ctx.font = `900 36px ${font}`;
+        ctx.fillText(`🏫 ${slide.group} 친구들이 쓴`, W / 2, 220);
+
+        ctx.fillStyle = '#222538';
+        ctx.font = `900 78px ${font}`;
+        ctx.fillText(theme.posterMain, W / 2, 355);
+
+        ctx.fillStyle = '#E08200';
+        ctx.font = `800 38px ${font}`;
+        ctx.fillText(slide.name ? `✨ ${slide.name} 소개하기 ✨` : theme.posterSub, W / 2, 480);
+      } else if (slide.kind === 'chart') {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#222538';
+        ctx.font = `900 48px ${font}`;
+        ctx.fillText(`✨ ${theme.tagTitle}`, 86, 108);
+        ctx.fillStyle = '#64748B';
+        ctx.font = `700 26px ${font}`;
+        ctx.fillText(`${slide.responders}명의 친구가 가장 어울리는 낱말을 골랐어요!`, 90, 158);
+
+        const topVotes = slide.votes.slice(0, 6);
+        const maxV = Math.max(...topVotes.map(v => v.count), 1);
+        const colors = ['#FF9F1C', '#2EC4B6', '#4EA8DE', '#FF6B6B', '#8B5CF6', '#F59E0B'];
+        const colW = (W - 180) / topVotes.length;
+
+        topVotes.forEach((v, idx) => {
+          const cx = 90 + idx * colW + colW / 2;
+          const barW = Math.min(110, colW * 0.6);
+          const barH = Math.max(40, Math.round((v.count / maxV) * 320));
+          drawRoundRect(ctx, cx - barW / 2, 570 - barH, barW, barH, 16);
+          ctx.fillStyle = colors[idx % colors.length];
+          ctx.fill();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#222538';
+          ctx.font = `900 30px ${font}`;
+          ctx.fillText(`${v.count}명`, cx, 550 - barH);
+          ctx.font = `800 26px ${font}`;
+          ctx.fillText(`${v.tag.emoji} ${v.tag.id}`, cx, 622);
+        });
+      } else if (slide.kind === 'animals') {
+        drawRoundRect(ctx, 64, 56, W - 128, 106, 28);
+        ctx.fillStyle = '#E6FBF8';
+        ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F766E';
+        ctx.font = `900 44px ${font}`;
+        ctx.fillText(`🐾 ${theme.animalTitle}`, 106, 124);
+
+        let y = 200;
+        slide.animals.forEach(a => {
+          drawRoundRect(ctx, 64, y, W - 128, 106, 24);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#99F6E4';
+          ctx.stroke();
+
+          ctx.fillStyle = '#222538';
+          ctx.font = `900 32px ${font}`;
+          ctx.fillText(`${a.emoji} ${a.animal}`, 102, y + 64);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 28px ${font}`;
+          ctx.fillText((a.reason || '정말 잘 어울리는 멋진 별명이에요!').slice(0, 38), 320, y + 64);
+          y += 122;
+        });
+      } else if (slide.kind === 'topic') {
+        drawRoundRect(ctx, 64, 56, W - 128, 106, 28);
+        ctx.fillStyle = slide.sec.q.color;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#222538';
+        ctx.font = `900 44px ${font}`;
+        ctx.fillText(`${slide.sec.q.emoji} ${slide.sec.q.posterTitle}`, 106, 124);
+
+        let y = 215;
+        slide.items.forEach(txt => {
+          drawRoundRect(ctx, 64, y, W - 128, 210, 28);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FFE4B5';
+          ctx.stroke();
+
+          ctx.fillStyle = '#FF9F1C';
+          ctx.font = `900 58px ${font}`;
+          ctx.fillText('“', 98, y + 76);
+
+          ctx.fillStyle = '#222538';
+          ctx.font = `800 34px ${font}`;
+          const lines = wrapCanvasLines(ctx, txt, W - 270, 3);
+          lines.forEach((ln, li) => {
+            ctx.fillText(ln, 152, y + 74 + li * 50);
+          });
+          y += 235;
+        });
+      } else {
+        drawRoundRect(ctx, 100, 110, W - 200, H - 220, 40);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#2EC4B6';
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#222538';
+        ctx.font = `900 62px ${font}`;
+        ctx.fillText('우리 반은 올해', W / 2, 300);
+        ctx.fillStyle = '#FF9F1C';
+        ctx.font = `900 68px ${font}`;
+        ctx.fillText('어떤 멋진 추억을 만들까요? 🌈', W / 2, 415);
+      }
+      return cv;
+    }
+
+    let currentDeck = [];
+    const presentOverlay = document.getElementById('present-overlay');
+    const presentStage = document.getElementById('present-stage');
+    const presentCounter = document.getElementById('present-counter');
+
+    function showSlide(idx) {
+      if (!currentDeck.length) return;
+      appState.slideIndex = (idx + currentDeck.length) % currentDeck.length;
+      presentStage.innerHTML = '';
+      presentStage.appendChild(renderSlideCanvas(currentDeck[appState.slideIndex]));
+      presentCounter.textContent = `${appState.slideIndex + 1} / ${currentDeck.length}`;
+      presentOverlay.classList.add('open');
+    }
+
+    document.getElementById('btn-slide-prev').addEventListener('click', () => { SoundFX.playClick(); showSlide(appState.slideIndex - 1); });
+    document.getElementById('btn-slide-next').addEventListener('click', () => { SoundFX.playClick(); showSlide(appState.slideIndex + 1); });
+    document.getElementById('btn-slide-close').addEventListener('click', () => { SoundFX.playClick(); presentOverlay.classList.remove('open'); });
+
+    document.addEventListener('keydown', (e) => {
+      if (!presentOverlay.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') showSlide(appState.slideIndex - 1);
+      else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(appState.slideIndex + 1); }
+      else if (e.key === 'Escape') presentOverlay.classList.remove('open');
+    });
+
+    function renderTeacherResults() {
+      const summary = getCollectedSummary();
+      const ws = document.getElementById('teacher-workspace');
+
+      if (!summary.totalSelected && !summary.votes.length) {
+        ws.innerHTML = `
+          <section class="stage-card" style="text-align:center; padding: 40px 20px;">
+            <div style="font-size:3rem;">🖼️</div>
+            <h2>소개할 문장을 먼저 골라 주세요!</h2>
+            <p style="font-weight:700; color:#4F566B;">2단계 [내용 고르기]에서 학생이 공개 허용한 문장을 체크하면 포스터와 발표 슬라이드가 자동으로 완성돼요.</p>
+            <div style="margin-top:8px;"><button id="btn-back-choose" class="primary-btn">2단계 내용 고르기로 이동</button></div>
+          </section>
+        `;
+        document.getElementById('btn-back-choose').addEventListener('click', () => {
+          SoundFX.playClick();
+          appState.teacherTab = 1;
+          render();
+        });
+        return;
+      }
+
+      currentDeck = buildSlideDeck(summary);
+      const posterCanvas = renderClassPosterCanvas(summary, appState.fullPoster);
+
+      ws.innerHTML = `
+        <section class="stage-card">
+          <div class="row-between">
+            <h2 style="font-size: 1.3rem; font-weight: 900;">🎉 새 학기 우리 반 소개 자료 완성!</h2>
+            <button id="btn-edit-picks" class="outline-btn">✏️ 선택 문장 바꾸기</button>
+          </div>
+          <p style="font-size: 0.96rem; font-weight: 700; color: #4F566B;">
+            선택한 문장 <strong>${summary.totalSelected}개</strong>와 낱말 응답 <strong>${summary.tagResponders}명</strong>의 결과를 담았어요.
+          </p>
+
+          <div class="report-grid">
+            <div id="poster-holder" class="poster-preview-box"></div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div style="background:#FFFBF0; border:2px solid #FFE4B5; border-radius:16px; padding:16px;">
+                <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:10px;">🖼️ 인포그래픽 포스터</h3>
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.92rem; font-weight:800; margin-bottom:12px; cursor:pointer;">
+                  <input id="chk-full-poster" type="checkbox" ${appState.fullPoster ? 'checked' : ''} style="width:18px; height:18px; accent-color:#FF9F1C;">
+                  선택한 문장 모두 넣기
+                </label>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button id="btn-save-poster" class="purple-btn" style="width:100%;">📸 포스터 이미지 저장 (PNG)</button>
+                  <button id="btn-zoom-poster" class="outline-btn" style="width:100%;">🔍 크게 미리보기</button>
+                </div>
+              </div>
+
+              <div style="background:#F0F9FF; border:2px solid #BAE6FD; border-radius:16px; padding:16px;">
+                <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:8px;">🖥️ 전자칠판 발표 (${currentDeck.length}장)</h3>
+                <p style="font-size:0.88rem; font-weight:700; color:#4F566B; margin-bottom:12px;">새 학기 첫날 교실 큰 화면에 바로 띄워 소개해 보세요!</p>
+                <button id="btn-open-present" class="primary-btn" style="width:100%;">▶️ 발표 화면 열기</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const holder = document.getElementById('poster-holder');
+      holder.appendChild(posterCanvas);
+
+      posterCanvas.addEventListener('click', () => zoomPoster(posterCanvas));
+      document.getElementById('btn-zoom-poster').addEventListener('click', () => { SoundFX.playClick(); zoomPoster(posterCanvas); });
+
+      document.getElementById('chk-full-poster').addEventListener('change', (e) => {
+        SoundFX.playClick();
+        appState.fullPoster = e.target.checked;
+        renderTeacherResults();
+      });
+
+      document.getElementById('btn-save-poster').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `${appState.isDemo ? '예시_' : ''}선생님_사용_설명서_포스터.png`;
+        link.href = posterCanvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        SoundFX.playShutter();
+        showToast('📸 우리 반 인포그래픽 포스터가 PNG로 저장되었어요!');
+      });
+
+      document.getElementById('btn-open-present').addEventListener('click', () => {
+        SoundFX.playFanfare();
+        showSlide(0);
+      });
+
+      document.getElementById('btn-edit-picks').addEventListener('click', () => {
+        SoundFX.playClick();
+        appState.teacherTab = 1;
+        render();
+      });
+    }
+
+    function zoomPoster(srcCanvas) {
+      const clone = document.createElement('canvas');
+      clone.width = srcCanvas.width;
+      clone.height = srcCanvas.height;
+      clone.getContext('2d').drawImage(srcCanvas, 0, 0);
+      clone.style.width = '100%';
+      clone.style.height = 'auto';
+      clone.style.borderRadius = '12px';
+      openModal('🖼️ 인포그래픽 포스터 크게 보기', '<div id="zoom-target"></div>', true);
+      document.getElementById('zoom-target').appendChild(clone);
+    }
+
+    /* =========================================================
+       12. 꽃가루 축하 애니메이션 & 초기화
+       ========================================================= */
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#FF9F1C', '#2EC4B6', '#FF6B6B', '#4EA8DE', '#FFD166', '#8B5CF6'];
+      particles = Array.from({ length: 95 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * 180,
+        w: 8 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2
+      }));
+      if (animId) cancelAnimationFrame(animId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      let alive = 0;
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rot += p.vRot;
+        if (p.y < cCanvas.height + 20) {
+          alive++;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        }
+      });
+      if (alive > 0) animId = requestAnimationFrame(animateConfetti);
+      else { cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); animId = null; }
+    }
+
+    document.addEventListener('fullscreenchange', renderHeader);
+
+    window.addEventListener('load', () => {
+      if (!cfg.only) {
+        baseHtmlSnapshot = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      }
+      loadSession();
+      render();
+    });
+  </script>
+</body>
+</html>
